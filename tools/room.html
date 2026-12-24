@@ -11,6 +11,8 @@ const NS = "http://www.w3.org/2000/svg";
 document.querySelector("#src").innerHTML = world;
 const stage = document.querySelector("#stage");
 const defs = new XMLSerializer().serializeToString(stage.querySelector("defs"));
+// Taille fixe : si la page change de largeur en cours de route, toutes les positions seraient fausses.
+stage.style.cssText = "position:absolute;left:0;top:0;width:1020px;height:1110px";
 const root = stage.getScreenCTM().inverse();
 const big = Object.assign(document.createElement("canvas"), { width: W * PX, height: H * PX }).getContext("2d", { willReadFrequently: true });
 

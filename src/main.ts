@@ -64,7 +64,7 @@ const moveMouse = () => {
   const x = 1240 + pos.x;
   const y = 882 + pos.y;
   // Le fil, case par case sur la grille de 4.
-  const from = [x, y, x - 8, y - 62, 1340 + pos.x * 0.5, 800 + pos.y * 0.3, 1900, 700];
+  const from = [x, y, x - 4, y - 84, 1080 + pos.x * 0.4, 822 + pos.y * 0.2, 900, 796]; // Finit derrière le boîtier.
   let d = "";
   let last = "";
   for (let i = 0; i <= 260; i++) {
@@ -248,14 +248,15 @@ function animate() {
       .to(ball, { y: -height, duration: 0.42, ease: "power2.out" })
       .to(ball, { y: 0, duration: 0.95, ease: "bounce.out" })
       .fromTo(ball, { rotation: 0 }, { rotation: spin, duration: 1.37, ease: "power1.out" }, 0);
-  const lift = (one: string) => gsap.timeline({ paused: true }).to(`${one} .lift`, { y: -74, duration: 0.38, ease: "power2.out", repeat: 5, yoyo: true });
+  // Sauts bas : rien ne doit traverser la planche du dessus.
+  const lift = gsap.timeline({ paused: true }).to(".lift", { y: -16, duration: 0.3, ease: "power2.out", repeat: 5, yoyo: true });
   const toys: Record<string, gsap.core.Timeline> = {
-    football: bounce('[data-toy="football"] .ball', 230, 360),
-    handball: bounce('[data-toy="handball"] .ball', 150, -360),
-    dumbbell: lift('[data-toy="dumbbell"]'),
-    dumbbell2: lift('[data-toy="dumbbell2"]'),
+    football: bounce('[data-toy="football"] .ball', 24, 360),
+    handball: bounce('[data-toy="handball"] .ball', 60, -360),
+    dumbbell: lift,
+    dumbbell2: lift,
     kimono: gsap.timeline({ paused: true }).set(".belt", { transformOrigin: "50% 0%" }).to(".belt", { rotation: 26, duration: 0.25 }).to(".belt", { rotation: 0, duration: 2, ease: "elastic.out(1.2, 0.25)" }),
-    boots: gsap.timeline({ paused: true }).set(".boots", { svgOrigin: "1428 354" }).to(".boots", { rotation: 16, duration: 0.3 }).to(".boots", { rotation: 0, duration: 2.6, ease: "elastic.out(1.2, 0.22)" }),
+    boots: gsap.timeline({ paused: true }).to(".boots", { y: -40, duration: 0.25, ease: "power2.out" }).to(".boots", { y: 0, duration: 0.8, ease: "bounce.out" }),
   };
   document.querySelectorAll<SVGElement>("[data-toy]").forEach((el) => el.addEventListener("click", () => toys[el.dataset.toy!].restart()));
 

@@ -129,7 +129,6 @@ const handheld = `<g id="console"><path fill="#00000c" opacity=".55" d="M-292 10
 
 const extras = `<g data-depth="-0.3">
   ${handheld}
-  <path id="cord" data-raw="" fill="none" stroke="#8280ff" stroke-width="4" d=""/>
   ${gear}
   <g id="desk-mouse"><path fill="#00000c" opacity=".55" d="M1196 1000Q1246 1030 1306 1000L1300 1020Q1246 1036 1200 1018Z"/>
   <g class="body"><path fill="#d8d6ff" stroke="#00001e" stroke-width="3" d="M1194 930Q1200 880 1238 880T1288 930L1298 988Q1296 1012 1246 1012T1190 988Z"/>
@@ -156,6 +155,7 @@ export const world = `<svg id="stage" viewBox="90 40 1020 1110" preserveAspectRa
   <rect x="-1000" y="648" width="3240" height="992" fill="url(#lamp)"/>
   <rect x="-16" y="690" width="1232" height="213" rx="106" fill="#d8d6ff" stroke="#00000c" stroke-width="6"/>
   <ellipse cx="655" cy="797" rx="474" ry="82" fill="#8280ff"/>
+  <g data-depth="-0.3"><path id="cord" data-raw="" fill="#00f" d=""/></g>
   <g id="monitor">${monitor}</g>${cup}${extras}
   <g data-depth="-0.3"><g id="keyboard"><path fill="#d8d6ff" stroke="#00001e" stroke-width="2.5" d="M147 847H1048L1127 976H70Z"/>
   <path fill="#8280ff" d="M147 847H1048L1054 857C900 857 860 864 780 864L164 860L96 974H71Z"/>
