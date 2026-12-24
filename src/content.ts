@@ -17,6 +17,8 @@ const photo = (name: string, width: number, height: number, alt: T): Picture => 
 const code = (repo: string) => ({ label: ["Voir le code", "View the code", "Ver el código"] as T, url: `https://github.com/${repo}` });
 const mine = (repo: string) => code(`IlyesMDj/${repo}`);
 
+export const portrait: Picture = { src: "/img/profil.webp", width: 204, height: 238, alt: ["Ilyés présente MODO RUSH devant un grand écran", "Ilyés presenting MODO RUSH in front of a large screen", "Ilyés presenta MODO RUSH ante una pantalla grande"] };
+
 export const projects: Entry[] = [
   {
     id: "kanda-ged", name: "Kanda.GED",

@@ -1,5 +1,5 @@
 import { gsap } from "gsap";
-import { events, jobs, projects, skills, studies, tr, ui, type Entry, type Picture, type T } from "./content";
+import { portrait, events, jobs, projects, skills, studies, tr, ui, type Entry, type Picture, type T } from "./content";
 import { currentLang } from "./i18n";
 import { calm } from "./motion";
 import { programs } from "./programs";
@@ -68,7 +68,7 @@ const choice = (key: string, value: string, label: T, on: boolean, sample = "") 
 const specs: Record<string, Spec> = {
   profile: {
     title: ui.profile, tone: "blue", width: 780,
-    body: () => `<div class="who">${picture(events[0].images![0])}<div><p class="big">Ilyés Medjdoub</p><p class="lead" data-i18n="role"></p><p>${t(ui.pitch)}</p><p class="tag"><span data-i18n="status"></span><br><span data-i18n="rhythm"></span></p></div></div>
+    body: () => `<div class="who">${picture(portrait)}<div><p class="big">Ilyés Medjdoub</p><p class="lead" data-i18n="role"></p><p>${t(ui.pitch)}</p><p class="tag"><span data-i18n="status"></span><br><span data-i18n="rhythm"></span></p></div></div>
       <p class="actions">${btn('data-open="contact"', ui.contact)}</p>`,
   },
   projects: { title: ui.projects, tone: "black", width: 940, body: () => shelf(projects, ui.startHere, ui.tryIt, ui.otherProjects) },
