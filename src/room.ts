@@ -51,8 +51,12 @@ const jam = `<g data-open="modo-rush" transform="rotate(1.500 1428 180) translat
 const boot = (extra: string) => `<g ${extra}><path fill="#00f" ${ink} d="M0 0C12 10 28 8 40 0L52 30 104 48Q132 58 130 82L126 88H4Q-6 50 0 0Z"/><path fill="#00001e" d="M4 82H128V92H4zM12 92h10v12H12zM34 92h10v12H34zM84 92h10v12H84zM106 92h10v12h-10z"/><path fill="none" stroke="#fff" stroke-width="4" d="M46 28 64 20M58 34 76 26M70 40 88 32"/><path fill="#fff" d="M12 40 30 72 36 72 20 36zM28 34 46 72 52 72 36 32z"/></g>`;
 const boots = `<g class="toy" data-toy="boots"><g class="boots"><path fill="none" stroke="#8280ff" stroke-width="4" d="M1428 356 1392 430M1428 356 1462 452M1428 356 1404 426M1428 356 1472 446"/>${boot('transform="translate(1420 424) rotate(72) scale(.9)"')}${boot('transform="translate(1494 446) rotate(80) scale(.9)"')}</g><circle cx="1428" cy="354" r="7" fill="#00001e"/></g>`;
 
+/** Affiches dessinées dans tools/art.html. */
+const poster = (name: string, x: number, y: number, w: number, h: number, turn: number) => `<g transform="translate(${x} ${y}) rotate(${turn})"><path fill="#8280ff" opacity=".5" d="M7 7h${w}v${h}H7z"/><image href="/art/poster-${name}.png" width="${w}" height="${h}" style="image-rendering:pixelated"/><path fill="none" stroke="#00001e" stroke-width="3" d="M0 0h${w}v${h}H0z"/><path fill="#8280ff" opacity=".85" d="M${w / 2 - 26} -10h52v20h-52z"/></g>`;
+const posters = poster("ronin", -640, 58, 260, 354, -1.5) + poster("eyes", -616, 448, 290, 169, 1.5) + poster("arcade", 1580, 56, 260, 354, 1.2) + poster("foot", 1572, 446, 290, 169, -2);
+
 /** Accroché au mur, bouge avec lui. */
-export const wall = `<g data-depth="0.35">${kimono}${books}${badge}${advent}${jam}${boots}</g>`;
+export const wall = `<g data-depth="0.35">${kimono}${books}${badge}${advent}${jam}${boots}${posters}</g>`;
 
 const dumbbell = (x: number, y: number, turn: number) => `<g transform="translate(${x} ${y}) rotate(${turn})"><path fill="#00000c" opacity=".5" d="M-6 62H196V72H-6z"/><path fill="#d8d6ff" ${ink} d="M46 24H144V40H46Z"/><path stroke="#8280ff" stroke-width="3" d="M66 26v12M78 26v12M90 26v12M102 26v12M114 26v12M126 26v12"/>
   <path fill="#00f" ${ink} d="M14 0H44L52 10V54L44 64H14L6 54V10ZM146 0H176L184 10V54L176 64H146L138 54V10Z"/><path fill="#8280ff" d="M14 6h28v7H14zM146 6h28v7h-28z"/>${text(16, 42, 20, "20", "#fff")}${text(148, 42, 20, "20", "#fff")}</g>`;

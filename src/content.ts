@@ -186,7 +186,7 @@ export const jobs: Entry[] = [
   },
   {
     id: "asteria", name: "Maison Asteria",
-    context: ["Stage, développeur Python, juil. à août 2025, Bazainville", "Internship, Python developer, July to Aug. 2025, Bazainville", "Prácticas, desarrollador Python, julio a agosto de 2025, Bazainville"],
+    context: ["Stage, développeur Python, juin à août 2025, Bazainville", "Internship, Python developer, June to Aug. 2025, Bazainville", "Prácticas, desarrollador Python, junio a agosto de 2025, Bazainville"],
     summary: ["Automatisation des tâches répétitives d'une petite entreprise.", "Automation of a small company's repetitive tasks.", "Automatización de tareas repetitivas de una pequeña empresa."],
     points: [
       ["Envoi d'e-mails et ajout de contacts sur plusieurs comptes Google", "Sending emails and adding contacts across several Google accounts", "Envío de correos y alta de contactos en varias cuentas de Google"],
@@ -298,6 +298,12 @@ export const ui = {
   loading: ["Allez, encore 2 répétitions", "Come on, 2 more reps", "Vamos, 2 repeticiones más"],
   match: ["MI-TEMPS", "HALF-TIME", "DESCANSO"],
   matchText: ["FOOT OU HAND ?", "FOOTBALL OR HANDBALL?", "¿FÚTBOL O BALONMANO?"],
+  oss: "OSS.BMP",
+  sign: ["SIGNATURE", "SIGNATURE", "FIRMA"],
+  next: ["À SUIVRE", "TO BE CONTINUED", "CONTINUARÁ"],
+  tools2: ["OUTILS", "TOOLS", "HERRAMIENTAS"],
+  draw: ["Dessine sur le fond noir", "Draw on the black background", "Dibuja en el fondo negro"],
+  wipe: ["Effacer", "Erase", "Borrar"],
   both: ["LES DEUX", "BOTH", "LOS DOS"],
   program: ["Programme", "Program", "Programa"],
   about: ["À propos du projet", "About the project", "Sobre el proyecto"],

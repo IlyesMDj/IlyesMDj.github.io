@@ -25,5 +25,6 @@ npm run dev
 | `src/i18n.ts` | textes du bureau et de la barre |
 | `src/os.ts` | fenêtres |
 | `src/world.ts`, `src/room.ts` | dessin de la chambre |
+| `tools/art.html` | atelier des jaquettes et affiches, exportées dans `public/art` |
 | `src/programs.ts` | un petit programme par grand projet |
 

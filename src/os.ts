@@ -19,7 +19,10 @@ const icon = {
 };
 const svg = (name: keyof typeof icon) => `<svg viewBox="0 0 16 16" aria-hidden="true">${icon[name]}</svg>`;
 const launcher = (id: string, name: T, kind: keyof typeof icon) => `<button type="button" class="launcher" data-open="${id}">${programs[id] ? `<svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">${programs[id].icon}</svg>` : svg(kind)}<span>${t(name)}</span></button>`;
-const list = (entries: Entry[]) => `<p class="count">${entries.length} ${t(ui.items)}</p><div class="files">${entries.map((e) => launcher(e.id, e.name, e.id === "modo-rush" ? "game" : "file")).join("")}</div>`;
+/** Chaque projet a sa jaquette, dessinée dans tools/art.html. */
+const shelf = () => `<div class="covers">${projects.map((e) => `<button type="button" class="cover" data-open="${e.id}"><img src="/art/${e.id}.png" width="160" height="208" alt=""><span>${t(e.name)}</span></button>`).join("")}</div>`;
+const rows = (entries: Entry[]) => `<div class="rows">${entries.map((e) => `<button type="button" data-open="${e.id}"><b>${t(e.name)}</b><span>${t(e.context)}</span></button>`).join("")}</div>`;
+const word = (name: string, width: number, height: number) => `<img class="word" src="/art/word-${name}.png" width="${width}" height="${height}" alt="">`;
 
 const picture = (p: Picture) => {
   const img = (src: string, alt: string, name = "") => `<img src="${src}" width="${p.width}" height="${p.height}" alt="${alt}" class="${name}" loading="lazy">`;
@@ -50,8 +53,8 @@ const specs: Record<string, Spec> = {
     body: () => `<div class="who">${picture(events[0].images![0])}<div><p class="big">Ilyés Medjdoub</p><p class="lead" data-i18n="role"></p></div></div><p>${t(ui.pitch)}</p><p class="tag"><span data-i18n="status"></span><br><span data-i18n="rhythm"></span></p>
       <p class="actions">${btn('data-open="projects"', ui.projects)}${btn('data-open="jobs"', ui.jobs)}${btn('data-open="contact"', ui.contact)}</p>`,
   },
-  projects: { title: ui.projects, tone: "white", width: 700, body: () => list(projects) },
-  jobs: { title: ui.jobs, tone: "white", width: 560, body: () => list(jobs) },
+  projects: { title: ui.projects, tone: "black", width: 940, body: shelf },
+  jobs: { title: ui.jobs, tone: "white", width: 600, body: () => rows(jobs) },
   studies: { title: ui.studies, tone: "blue", width: 560, body: () => `<dl class="studies">${studies.map((s) => `<dt>${t(s.when)}</dt><dd><b>${t(s.what)}</b><br>${s.where}</dd>`).join("")}</dl>` },
   contact: {
     title: ui.contact, tone: "black", width: 520,
@@ -60,12 +63,15 @@ const specs: Record<string, Spec> = {
       <p class="mail"><a href="mailto:ilyes.medjd@gmail.com">ilyes.medjd@gmail.com</a></p>`,
   },
   skills: { title: ui.skills, tone: "black", width: 640, body: skillsBody },
-  events: { title: ui.events, tone: "white", width: 560, body: () => list(events) },
+  events: { title: ui.events, tone: "blue", width: 600, body: () => rows(events) },
   game: { title: "MODO RUSH", tone: "black", width: 1060, body: () => `<p class="alert"><i aria-hidden="true">!</i><span>${t(ui.gameWarning)}</span></p><p class="actions center">${btn("data-play", ui.gameStart)}${btn("data-close", ui.cancel)}</p>` },
   virus: { title: ui.virus, tone: "blue", width: 340, body: () => `<canvas class="skull" aria-hidden="true"></canvas><p class="center">${t(ui.virusText)}</p><p class="actions center">${btn('data-open="contact"', ui.recruit)}</p>` },
   coffee: { ...error(ui.coffee, ""), body: () => `<p class="alert"><i aria-hidden="true">X</i>${t(ui.coffee)}</p><p class="actions center">${btn("data-spawn", ui.retry)}${btn("data-close", ui.cancel)}</p>` },
   missing: { title: ui.error, tone: "white", width: 360, body: () => `<p class="alert"><i aria-hidden="true">X</i>${t(ui.missing)}</p><p class="actions center">${btn('data-open="contact"', ui.fix)}</p>` },
   match: { title: ui.match, tone: "blue", width: 300, body: () => `<p class="alert">${t(ui.matchText)}</p><p class="actions center">${btn("data-close", ui.both)}</p>` },
+  oss: { title: ui.oss, tone: "black", width: 244, body: () => word("oss", 192, 72) },
+  sign: { title: ui.sign, tone: "white", width: 292, body: () => word("ilyes", 240, 88) },
+  next: { title: ui.next, tone: "blue", width: 260, body: () => word("tsuzuku", 208, 80) },
   loading: { title: "MUSCU.EXE", tone: "blue", width: 320, body: () => `<p>${t(ui.loading)}</p><div class="progress" aria-hidden="true">${"<i></i>".repeat(14)}</div>` },
 };
 for (const e of [...projects, ...jobs, ...events]) specs[e.id] = { title: e.name, tone: "blue", width: 580, body: () => entryBody(e) };
@@ -73,10 +79,14 @@ for (const e of [...projects, ...jobs, ...events]) specs[e.id] = { title: e.name
 for (const [id, { width, tone }] of Object.entries(programs)) Object.assign(specs[id], { program: id, width, tone });
 
 /** Fenêtres du décor : fermables et déplaçables, absentes sur mobile. */
-const decor: [string, number, number][] = [["coffee", 0.6, 0.62], ["coffee", 0.588, 0.6], ["coffee", 0.576, 0.58], ["loading", 0.13, 0.78], ["match", 0.8, 0.7], ["missing", 0.4, 0.74], ["virus", 0.74, 0.05]];
+const decor: [string, number, number][] = [
+  ["virus", 0.735, 0.03], ["next", 0.18, 0.4], ["oss", 0.2, 0.04], ["sign", 0.6, 0.02], ["loading", 0.17, 0.7],
+  ["coffee", 0.62, 0.62], ["coffee", 0.612, 0.6], ["coffee", 0.604, 0.58], ["coffee", 0.596, 0.56], ["coffee", 0.588, 0.54],
+  ["missing", 0.36, 0.72], ["match", 0.78, 0.76],
+];
 
 export function createOs(root: HTMLElement) {
-  root.innerHTML = `<div class="icons"></div><div class="mascot" aria-hidden="true"><svg viewBox="0 0 120 120" shape-rendering="geometricPrecision"><circle cx="60" cy="60" r="52" fill="#000" stroke="#fff" stroke-width="5"/><ellipse class="eye" cx="44" cy="44" rx="7" ry="15" fill="#fff"/><ellipse class="eye" cx="74" cy="44" rx="7" ry="15" fill="#fff"/><path d="M26 66Q60 118 96 62" fill="none" stroke="#fff" stroke-width="6"/><path d="M3 3H117V117H3Z" fill="none" stroke="#fff" stroke-width="1.5"/><path fill="#fff" d="M-2-2h10v10H-2zM112-2h10v10h-10zM-2 112h10v10H-2zM112 112h10v10h-10zM55-2h10v10H55zM55 112h10v10H55z"/></svg></div>
+  root.innerHTML = `<canvas class="doodle" aria-hidden="true"></canvas><div class="icons"></div><div class="mascot" aria-hidden="true"><svg viewBox="0 0 120 120" shape-rendering="geometricPrecision"><circle cx="60" cy="60" r="52" fill="#000" stroke="#fff" stroke-width="5"/><ellipse class="eye" cx="44" cy="44" rx="7" ry="15" fill="#fff"/><ellipse class="eye" cx="74" cy="44" rx="7" ry="15" fill="#fff"/><path d="M26 66Q60 118 96 62" fill="none" stroke="#fff" stroke-width="6"/><path d="M3 3H117V117H3Z" fill="none" stroke="#fff" stroke-width="1.5"/><path fill="#fff" d="M-2-2h10v10H-2zM112-2h10v10h-10zM-2 112h10v10H-2zM112 112h10v10h-10zM55-2h10v10H55zM55 112h10v10H55z"/></svg></div>
     <svg class="hourglass" viewBox="0 0 16 22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M1 0h14v2H1zM1 20h14v2H1zM3 3h10v4h-1v1h-1v1h-1v1H9v2h1v1h1v1h1v1h1v4H3v-4h1v-1h1v-1h1v-1h1v-2H6V9H5V8H4V7H3z"/><path fill="#000" d="M5 4h6v1H5zM7 13h2v1h1v1h1v2H5v-2h1v-1h1z"/></svg>`;
   const icons = root.querySelector<HTMLElement>(".icons")!;
   const windows = new Map<HTMLElement, { id: string; spec: Spec; from: HTMLElement | null; stop?: (() => void) | void; about?: boolean }>();
@@ -113,7 +123,7 @@ export function createOs(root: HTMLElement) {
   function build(id: string, from: HTMLElement | null, extra: boolean) {
     const spec = specs[id];
     const el = document.createElement("section");
-    el.className = `win ${spec.tone}${extra ? " decor" : ""}`;
+    el.className = `win ${spec.tone}${extra ? " decor" : ""}${["oss", "loading", "missing", "jobs", "profile", "sign"].includes(id) ? " flip" : ""}`;
     el.style.width = `${spec.width}px`;
     el.tabIndex = -1;
     const label = `win-${z}-${id}`;
@@ -132,7 +142,7 @@ export function createOs(root: HTMLElement) {
   }
 
   const pop = (el: HTMLElement, delay = 0) => {
-    if (!calm) gsap.fromTo(el, { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.34, delay, ease: "back.out(1.6)", clearProps: "scale,opacity" });
+    if (!calm) gsap.fromTo(el, { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.34, delay, ease: "back.out(1.6)", clearProps: "opacity" }); // Effacer « scale » effacerait aussi la position.
   };
 
   function open(id: string, from: HTMLElement | null = null) {
@@ -142,7 +152,7 @@ export function createOs(root: HTMLElement) {
       el = build(id, from, false);
       main.set(id, el);
       const step = (cascade++ % 6) * 30;
-      place(el, root.clientWidth * 0.2 + step, root.clientHeight * 0.07 + step);
+      place(el, Math.max(root.clientWidth * 0.19, (root.clientWidth - el.offsetWidth) / 2) + step, root.clientHeight * 0.05 + step);
       pop(el);
     }
     el.style.zIndex = String(++z);
@@ -234,6 +244,35 @@ export function createOs(root: HTMLElement) {
     el.addEventListener("lostpointercapture", stop, { once: true });
   });
 
+  // Le fond noir est une feuille : on y dessine au gros pixel.
+  const sheet = root.querySelector<HTMLCanvasElement>(".doodle")!;
+  const pen = sheet.getContext("2d")!;
+  const PIXEL = 4;
+  const fit = () => {
+    const [w, h] = [Math.ceil(root.clientWidth / PIXEL), Math.ceil(root.clientHeight / PIXEL)];
+    if (!w || (sheet.width === w && sheet.height === h)) return;
+    const kept = sheet.width && sheet.height ? pen.getImageData(0, 0, sheet.width, sheet.height) : null;
+    Object.assign(sheet, { width: w, height: h });
+    if (kept) pen.putImageData(kept, 0, 0);
+  };
+  let last: [number, number] | null = null;
+  const dot = (e: PointerEvent) => {
+    const [x, y] = [Math.floor(e.offsetX / PIXEL), Math.floor(e.offsetY / PIXEL)];
+    const [fx, fy] = last ?? [x, y];
+    const steps = Math.max(1, Math.abs(x - fx), Math.abs(y - fy));
+    pen.fillStyle = "#fff";
+    for (let i = 0; i <= steps; i++) pen.fillRect(Math.round(fx + ((x - fx) * i) / steps), Math.round(fy + ((y - fy) * i) / steps), 2, 2);
+    last = [x, y];
+  };
+  sheet.addEventListener("pointerdown", (e) => {
+    fit();
+    sheet.setPointerCapture(e.pointerId);
+    dot(e);
+  });
+  sheet.addEventListener("pointermove", (e) => last && dot(e));
+  sheet.addEventListener("lostpointercapture", () => (last = null));
+  root.addEventListener("click", (e) => (e.target as Element).closest("[data-wipe]") && pen.clearRect(0, 0, sheet.width, sheet.height));
+
   let light = { x: -0.5, y: -0.6 };
   let jaw = 0;
   const paint = () => root.querySelectorAll<HTMLCanvasElement>(".skull").forEach((c) => drawSkull(c, light.x, light.y, jaw));
@@ -252,8 +291,8 @@ export function createOs(root: HTMLElement) {
   });
 
   function renderIcons() {
-    icons.innerHTML = launcher("profile", ui.profile, "file") + launcher("projects", ui.projects, "folder") + launcher("jobs", ui.jobs, "folder") + launcher("skills", ui.skills, "tool") + launcher("events", ui.events, "folder") + launcher("studies", ui.studies, "file") + launcher("contact", ui.contact, "mail") +
-      `<a class="launcher" href="/CV_Ilyes_MEDJDOUB.pdf" target="_blank" rel="noopener">${svg("file")}<span>${t(ui.cv)}</span></a>`;
+    icons.innerHTML = `<p class="cap">${t(ui.tools2)}</p>` + launcher("profile", ui.profile, "file") + launcher("projects", ui.projects, "folder") + launcher("jobs", ui.jobs, "folder") + launcher("skills", ui.skills, "tool") + launcher("events", ui.events, "folder") + launcher("studies", ui.studies, "file") + launcher("contact", ui.contact, "mail") +
+      `<a class="launcher" href="/CV_Ilyes_MEDJDOUB.pdf" target="_blank" rel="noopener">${svg("file")}<span>${t(ui.cv)}</span></a><p class="pencil">${t(ui.draw)}<button type="button" data-wipe>${t(ui.wipe)}</button></p>`;
   }
   renderIcons();
   document.addEventListener("langchange", () => {
