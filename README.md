@@ -26,5 +26,5 @@ npm run dev
 | `src/os.ts` | fenêtres |
 | `tools/room/`, puis `/tools/room.html` | dessin de la chambre, converti en gros pixels dans `src/room.svg` |
 | `tools/art.html` | atelier des jaquettes et affiches, exportées dans `public/art` |
-| `src/programs.ts` | un petit programme par grand projet |
+| `src/programs.ts` | un petit programme par projet (MODO RUSH se joue dans sa fenêtre) |
 
