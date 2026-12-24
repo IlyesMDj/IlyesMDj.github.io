@@ -54,6 +54,6 @@ const football = `<g class="toy" data-toy="football" transform="translate(-68 -1
 const handball = `<g class="toy" data-toy="handball" transform="translate(146 -147)"><g class="ball"><circle cx="1346" cy="746" r="41" fill="#8280ff" ${ink}/><path fill="url(#dotsLight)" d="M1346 705A41 41 0 0 1 1387 746A41 41 0 0 1 1346 787Q1372 746 1346 705Z" opacity=".6"/><path fill="none" ${ink} d="M1346 705Q1372 746 1346 787M1308 730Q1346 752 1386 736M1318 776Q1330 746 1322 713"/></g></g>`;
 
 /** Étagère de sport, posée sur le bureau : crampons, ballons, haltères. */
-const rack = `<path fill="#00000c" opacity=".55" d="M1300 812H1572V824H1300z"/><path fill="#0000be" d="M1308 372h16v444h-16zM1544 372h16v444h-16z"/><path fill="#00f" d="M1300 480h268v12h-268zM1300 640h268v12h-268zM1300 800h268v12h-268z"/>
+const rack = `<path fill="#00000c" opacity=".55" d="M1300 812H1572V824H1300z"/><path fill="#00001e" d="M1324 652h220v148h-220z"/><path fill="#0000be" d="M1308 372h16v444h-16zM1544 372h16v444h-16z"/><path fill="#00f" d="M1300 480h268v12h-268zM1300 640h268v12h-268zM1300 800h268v12h-268z"/>
   <path fill="#fff" d="M1300 480h268v4h-268zM1300 640h268v4h-268zM1300 800h268v4h-268z"/>`;
 export const gear = `${rack}<g class="toy" data-toy="dumbbell2"><g class="lift">${dumbbell(1338, 736)}</g></g><g class="toy" data-toy="dumbbell"><g class="lift">${dumbbell(1338, 672)}</g></g>${football}${handball}${boots}`;

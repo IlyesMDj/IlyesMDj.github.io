@@ -103,7 +103,7 @@ const monitor = `<g data-depth="0.12"><path fill="#0000aa" stroke="#00001e" stro
       .map(([d, i]) => `<g class="sticker"><path stroke="#fff" stroke-width="15" d="${d}"/><path stroke="${i === 2 ? "#00003c" : "#0000be"}" stroke-width="8" d="${d}"/></g>`)
       .join("")}</g></g>`;
 
-const cup = `<g id="cup" data-depth="-0.2"><g class="steam" data-px fill="url(#vapor)">
+const cup = `<g id="cup" data-depth="-0.2" transform="translate(-1196 60)"><g class="steam" data-px fill="url(#vapor)">
   <path d="M1062 660c-34-36 22-58 4-92-8-16-20-24-12-46h28c-6 20 14 30 16 52 2 34-32 50-10 86z"/>
   <path d="M1108 660c-30-30 26-58 14-88-8-20-26-22-18-50h60c-22 28-22 46-24 62-4 32-30 48-12 76z"/>
   <path d="M1086 662c-26-26 18-44 4-74-8-18-14-26-4-52h22c-8 24 10 36 10 58 0 30-26 40-8 68z"/></g>
@@ -111,7 +111,7 @@ const cup = `<g id="cup" data-depth="-0.2"><g class="steam" data-px fill="url(#v
   <g class="mug"><path fill="none" stroke="#00003c" stroke-width="13" d="M1140 692c34-6 38 36 4 46"/><path fill="none" stroke="#0000be" stroke-width="8" d="M1140 692c34-6 38 36 4 46"/>
   <path fill="#0000be" stroke="#00003c" stroke-width="2.5" d="M1029 672H1145V735Q1145 777 1104 777H1070Q1029 777 1029 735Z"/>
   <ellipse cx="1087" cy="672" rx="58" ry="11" fill="#d8d6ff" stroke="#00003c" stroke-width="2.5"/>
-  <clipPath id="brim"><ellipse cx="1087" cy="673" rx="51" ry="7.5"/></clipPath>
+  <clipPath id="brim"><ellipse cx="-109" cy="733" rx="51" ry="7.5"/></clipPath>
   <g clip-path="url(#brim)"><g class="coffee"><path fill="#00003c" d="M1030 664H1146V690H1030Z"/><g class="ripples" fill="none" stroke="#8280ff" stroke-width="2"><ellipse cx="1087" cy="673" rx="40" ry="5.5"/><ellipse cx="1087" cy="673" rx="40" ry="5.5"/></g></g></g></g></g>`;
 
 /** Console portable dessinée pour le site : un petit jeu tourne sur son écran. */
@@ -149,12 +149,13 @@ export const world = `<svg id="stage" viewBox="90 40 1020 1110" preserveAspectRa
     <pattern id="wall" x="56" width="64" height="8" patternUnits="userSpaceOnUse"><path fill="#00f" d="M0 0h4v4H0z"/></pattern>
     <radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="609" cy="2720" r="1150" gradientTransform="matrix(1 0 0 .29 0 0)"><stop stop-color="#0000d8"/><stop offset=".55" stop-color="#000080"/><stop offset="1" stop-color="#000"/></radialGradient>
   </defs>
-  <g data-raw><rect x="-3000" y="-2000" width="7200" height="2700" fill="#fff"/><rect x="-3000" y="-2000" width="7200" height="2648" fill="url(#wall)"/></g>
+  <g data-raw><rect x="-3000" y="-2000" width="7200" height="3200" fill="#fff"/><rect x="-3000" y="-2000" width="7200" height="3152" fill="url(#wall)"/></g>
   ${poster}${wall}${nightWindow}
-  <rect data-raw="" x="-3000" y="648" width="7200" height="4000" fill="#000"/>
-  <rect x="-1000" y="648" width="3240" height="992" fill="url(#lamp)"/>
-  <rect x="-16" y="690" width="1232" height="213" rx="106" fill="#d8d6ff" stroke="#00000c" stroke-width="6"/>
-  <ellipse cx="655" cy="797" rx="474" ry="82" fill="#8280ff"/>
+  <g data-raw=""><rect x="-3000" y="1152" width="7200" height="3500" fill="#000"/><rect x="-3000" y="1140" width="7200" height="12" fill="#00f"/></g>
+  <path fill="#0000be" stroke="#00001e" stroke-width="4" d="M-284 1100h44v120h-44zM1500 1100h44v120h-44z"/>
+  <path fill="url(#lamp)" stroke="#00001e" stroke-width="4" d="M-292 760H1580L1624 1076H-340Z"/>
+  <path fill="#00f" stroke="#00001e" stroke-width="4" d="M-340 1076H1624V1104H-340Z"/><path fill="#fff" d="M-336 1076H1620V1080H-336Z"/>
+  <rect x="36" y="780" width="1140" height="140" rx="70" fill="#d8d6ff" stroke="#00000c" stroke-width="6"/>
   <g data-depth="-0.3"><path id="cord" data-raw="" fill="#00f" d=""/></g>
   <g id="monitor">${monitor}</g>${cup}${extras}
   <g data-depth="-0.3"><g id="keyboard"><path fill="#d8d6ff" stroke="#00001e" stroke-width="2.5" d="M147 847H1048L1127 976H70Z"/>
