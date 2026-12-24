@@ -62,7 +62,7 @@ const poster = `<g data-depth="0.35" data-open="event-42">
   <path fill="url(#dots)" d="M-112 262c30-30 60-30 84-4 18-34 62-38 86-4 22-32 66-30 82 2 20-22 60-20 84 6v49H-112z"/>
   <text x="-96" y="294" class="poster-small">HACKATHON AI FIRST, NOV. 2026</text></g>`;
 
-const nightWindow = `<g data-depth="0.35">
+const nightWindow = `<g class="tap" data-toy="window" data-depth="0.35">
   <rect x="960" y="-600" width="350" height="1141" fill="#0000be" stroke="#00001e" stroke-width="3"/>
   <rect x="960" y="-600" width="26" height="1139" fill="#0000e6"/>
   <rect x="1021" y="-600" width="238" height="1084" fill="#00001e"/>
@@ -105,7 +105,7 @@ const monitor = `<g data-depth="0.12"><path fill="#0000aa" stroke="#00001e" stro
       .map(([d, i]) => `<g class="sticker"><path stroke="#fff" stroke-width="15" d="${d}"/><path stroke="${i === 2 ? "#00003c" : "#0000be"}" stroke-width="8" d="${d}"/></g>`)
       .join("")}</g></g>`;
 
-const cup = `<g id="cup" data-depth="-0.2" transform="translate(-1196 60)"><g class="steam" data-px fill="url(#vapor)">
+const cup = `<g id="cup" class="tap" data-toy="cup" data-depth="-0.2" transform="translate(-1196 60)"><g class="steam" data-px fill="url(#vapor)">
   <path d="M1062 660c-34-36 22-58 4-92-8-16-20-24-12-46h28c-6 20 14 30 16 52 2 34-32 50-10 86z"/>
   <path d="M1108 660c-30-30 26-58 14-88-8-20-26-22-18-50h60c-22 28-22 46-24 62-4 32-30 48-12 76z"/>
   <path d="M1086 662c-26-26 18-44 4-74-8-18-14-26-4-52h22c-8 24 10 36 10 58 0 30-26 40-8 68z"/></g>

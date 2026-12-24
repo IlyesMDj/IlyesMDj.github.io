@@ -7,6 +7,7 @@ import { gsap } from "gsap";
 import { applyLang, initialLang, type Lang } from "./i18n";
 import { calm, toggleMotion } from "./motion";
 import { createOs } from "./os";
+import { createReactions } from "./reactions";
 import { createTitle } from "./title";
 import { world } from "./room";
 
@@ -171,6 +172,15 @@ $("#console").addEventListener("click", () => enter("modo-rush"));
 document.querySelectorAll<SVGElement>("#world [data-open]").forEach((el) => el.addEventListener("click", () => enter(el.dataset.open)));
 addEventListener("wheel", (e) => view === "desk" && e.deltaY > 20 && enter(), { passive: true });
 
+const react = createReactions(stage);
+const toys: Record<string, gsap.core.Timeline> = {};
+document.querySelectorAll<SVGElement>("[data-toy]").forEach((el) =>
+  el.addEventListener("click", () => {
+    react(el, el.dataset.toy!);
+    toys[el.dataset.toy!]?.restart();
+  }),
+);
+
 let intro = null as gsap.core.Timeline | null;
 function animate() {
   if (calm) {
@@ -250,20 +260,22 @@ function animate() {
       .fromTo(ball, { rotation: 0 }, { rotation: spin, duration: 1.37, ease: "power1.out" }, 0);
   // Sauts bas : rien ne doit traverser la planche du dessus.
   const lift = gsap.timeline({ paused: true }).to(".lift", { y: -16, duration: 0.3, ease: "power2.out", repeat: 5, yoyo: true });
-  const toys: Record<string, gsap.core.Timeline> = {
+  const swing = (name: string) => gsap.timeline({ paused: true }).fromTo(`[data-toy="${name}"]`, { rotation: 0 }, { rotation: 5, transformOrigin: "50% 0%", duration: 0.12 }).to(`[data-toy="${name}"]`, { rotation: 0, duration: 1.6, ease: "elastic.out(1.2, 0.25)" });
+  Object.assign(toys, {
+    ...Object.fromEntries(["poster-ronin", "poster-eyes", "poster-arcade", "poster-foot"].map((name) => [name, swing(name)])),
+    window: gsap.timeline({ paused: true }).fromTo(".comet", { x: 0, y: 0, opacity: 1 }, { x: -260, y: 400, duration: 0.9, ease: "power1.in" }).set(".comet", { opacity: 0 }),
     football: bounce('[data-toy="football"] .ball', 24, 360),
     handball: bounce('[data-toy="handball"] .ball', 60, -360),
     dumbbell: lift,
     dumbbell2: lift,
     kimono: gsap.timeline({ paused: true }).set(".belt", { transformOrigin: "50% 0%" }).to(".belt", { rotation: 26, duration: 0.25 }).to(".belt", { rotation: 0, duration: 2, ease: "elastic.out(1.2, 0.25)" }),
     plant: gsap.timeline({ paused: true }).fromTo(".leaf", { rotation: 0 }, { rotation: "random(-14, 14)", transformOrigin: "50% 100%", duration: 0.2, stagger: 0.03 }).to(".leaf", { rotation: 0, duration: 1.4, ease: "elastic.out(1, 0.3)", clearProps: "transform" }),
-    cat: gsap.timeline({ paused: true }).to(".cat", { y: -52, duration: 0.24, ease: "power2.out" }).to(".cat", { y: 0, duration: 0.3, ease: "power2.in" }),
+    cat: gsap.timeline({ paused: true }).fromTo(".cat", { y: 0 }, { y: -32, duration: 0.16, ease: "steps(4)", repeat: 5, yoyo: true }),
     radio: gsap.timeline({ paused: true }).fromTo('[data-toy="radio"]', { rotation: -2 }, { rotation: 2, transformOrigin: "50% 100%", duration: 0.14, repeat: 9, yoyo: true }).set('[data-toy="radio"]', { rotation: 0 }),
     lava: gsap.timeline({ paused: true }).to(".blob", { fill: "#8280ff", duration: 0.2, stagger: 0.1, repeat: 5, yoyo: true }),
     dino: gsap.timeline({ paused: true }).to(".dino", { y: -44, duration: 0.25, ease: "power2.out", repeat: 3, yoyo: true }),
     boots: gsap.timeline({ paused: true }).to(".boots", { y: -40, duration: 0.25, ease: "power2.out" }).to(".boots", { y: 0, duration: 0.8, ease: "bounce.out" }),
-  };
-  document.querySelectorAll<SVGElement>("[data-toy]").forEach((el) => el.addEventListener("click", () => toys[el.dataset.toy!].restart()));
+  });
 
   // Clic sur le clavier : vague de touches. Clic sur la tasse : une gorgée.
   $("#keyboard").addEventListener("click", wave);

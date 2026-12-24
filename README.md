@@ -25,6 +25,7 @@ npm run dev
 | `src/i18n.ts` | textes du bureau et de la barre |
 | `src/os.ts` | bureau : icônes, fenêtres, réglages, pop-up |
 | `tools/icons.py` | icônes du bureau |
+| `src/reactions.ts` | ce qui jaillit au clic sur un objet de la chambre |
 | `src/drawings.ts` | pochettes, visages et fleurs dans les programmes |
 | `tools/room/alive.ts` | plante, chat, borne d'arcade, radio, lampe à lave, guirlande |
 | `tools/room/`, puis `/tools/room.html` | dessin de la chambre, converti en gros pixels dans `src/room.svg` |

@@ -37,7 +37,7 @@ const boot = (extra: string) => `<g ${extra}><path fill="#00f" ${ink} d="M0 0C12
 const boots = `<g class="toy" data-toy="boots"><g class="boots">${boot('transform="translate(1326 392) scale(.84)"')}${boot('transform="translate(1432 392) scale(.84)"')}</g></g>`;
 
 /** Affiches dessinées dans tools/art.html. */
-const poster = (name: string, x: number, y: number, w: number, h: number) => `<path fill="#8280ff" d="M${x + 8} ${y + 8}h${w}v${h}h-${w}z"/><image href="/art/poster-${name}.png" x="${x}" y="${y}" width="${w}" height="${h}"/><path fill="#00001e" d="M${x - 4} ${y - 4}h${w + 8}v${h + 8}h-${w + 8}zM${x} ${y}v${h}h${w}v-${h}z"/><path fill="#8280ff" d="M${x + w / 2 - 28} ${y - 12}h56v20h-56z"/>`;
+const poster = (name: string, x: number, y: number, w: number, h: number) => `<g class="toy" data-toy="poster-${name}"><path fill="#8280ff" d="M${x + 8} ${y + 8}h${w}v${h}h-${w}z"/><image href="/art/poster-${name}.png" x="${x}" y="${y}" width="${w}" height="${h}"/><path fill="#00001e" d="M${x - 4} ${y - 4}h${w + 8}v${h + 8}h-${w + 8}zM${x} ${y}v${h}h${w}v-${h}z"/><path fill="#8280ff" d="M${x + w / 2 - 28} ${y - 12}h56v20h-56z"/></g>`;
 const posters = poster("ronin", -652, 56, 288, 392) + poster("eyes", -652, 468, 288, 168) + poster("arcade", 1572, 56, 288, 392) + poster("foot", 1572, 468, 288, 168);
 
 /** Accroché au mur, bouge avec lui. */

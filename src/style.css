@@ -155,20 +155,26 @@ body {
 @media (min-width: 761px) and (max-width: 1150px) { .taskbar a, .taskbar button { padding: 0 9px; font-size: 13px; } }
 
 /* Chambre */
-#world [data-open], .toy { cursor: pointer; }
+#world [data-open], .toy, .tap { cursor: pointer; }
 @media (hover: hover) { #world [data-open]:hover, .toy:hover { translate: 0 -5px; } #world [data-open]:hover .book { transform: translateY(calc(var(--i) * -3px)); } }
 .book { transition: transform 0.25s steps(5); }
 .badge { transform-box: fill-box; }
 .chat { animation: chat 3s steps(6) infinite; }
 @keyframes chat { 50% { transform: translateY(-6px); } }
 
-.leaf, .tail, .cone, .lids, .eq { transform-box: fill-box; }
+.leaf, .cone, .eyes, .eq { transform-box: fill-box; }
 .leaf { transform-origin: 50% 100%; animation: sway 4s ease-in-out calc(var(--i) * -0.9s) infinite alternate; }
 @keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
-.tail { transform-origin: 0 100%; animation: tail 1.8s ease-in-out infinite alternate; }
-@keyframes tail { from { transform: rotate(-6deg); } to { transform: rotate(16deg); } }
-.lids { transform-origin: 50% 50%; animation: lids 4.5s steps(1) infinite; }
-@keyframes lids { 94% { transform: scaleY(0.2); } }
+.tail-a, .tail-b { animation: tail 1.4s steps(1) infinite; }
+.tail-b { animation-delay: -0.7s; }
+@keyframes tail { 50% { opacity: 0; } }
+.eyes { transform-origin: 50% 100%; animation: eyes 4.5s steps(1) infinite; }
+@keyframes eyes { 95% { transform: scaleY(0.34); } }
+.smile, .happy .eyes, .comet { opacity: 0; }
+.happy .smile { opacity: 1; }
+.party .bulb { animation-duration: 0.3s; }
+#fx { pointer-events: none; }
+#fx path, #fx text { stroke: #fff; stroke-width: 8px; paint-order: stroke; }
 .aliens { animation: aliens 3s steps(6) infinite alternate; }
 @keyframes aliens { to { transform: translateX(24px); } }
 .ship { animation: ship 2.4s ease-in-out infinite alternate; }

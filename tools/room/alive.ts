@@ -1,4 +1,6 @@
 // Ce qui remplit la chambre et la fait vivre : plante, chat, borne d'arcade, radio, lampe à lave, guirlande.
+import { pixels } from "../../src/room";
+
 const ink = 'stroke="#00001e" stroke-width="4" stroke-linejoin="round"';
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
@@ -8,10 +10,13 @@ const leaf = (angle: number, length: number, i: number) => `<g class="leaf" styl
 const plant = `<g class="toy" data-toy="plant">${[[-74, 180], [72, 190], [-44, 270], [46, 280], [-14, 350], [18, 320]].map(([a, l], i) => leaf(a, l, i)).join("")}
   <path fill="#fff" ${ink} d="M-652 1016H-508L-524 1148H-636Z"/><path fill="#d8d6ff" d="M-560 1020H-512L-528 1146H-560Z"/><path fill="#00f" d="M-648 1052 -628 1076 -604 1052 -580 1076 -556 1052 -532 1076 -514 1052V1068L-532 1092 -556 1068 -580 1092 -604 1068 -628 1092 -646 1068Z"/></g>`;
 
-const cat = `<g class="toy" data-toy="cat"><g class="cat"><g class="tail"><path fill="none" stroke="#00001e" stroke-width="32" stroke-linecap="round" d="M-392 1128C-330 1130 -336 1070 -356 1040"/><path fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" d="M-392 1128C-330 1130 -336 1070 -356 1040"/></g>
-  <path fill="#fff" ${ink} d="M-478 1146C-492 1080 -470 1030 -430 1028S-370 1080 -380 1146Z"/><path fill="#d8d6ff" d="M-412 1040C-380 1060 -378 1110 -384 1142H-420Z"/><path stroke="#00001e" stroke-width="4" d="M-444 1146V1110M-414 1146V1110"/>
-  <path fill="#fff" ${ink} d="M-484 1012 -486 946 -456 970H-404L-374 946 -376 1012Q-384 1044 -430 1044T-484 1012Z"/><path fill="#8280ff" d="M-478 960 -462 974 -476 986ZM-382 960 -398 974 -384 986Z"/><path fill="#00f" d="M-442 970h8v18h-8zM-428 970h8v18h-8z"/>
-  <g class="lids"><path data-px="" fill="#00001e" d="M-464 996h16v20h-16zM-412 996h16v20h-16z"/></g><path fill="#00f" d="M-438 1016h16l-8 10z"/><path stroke="#00001e" stroke-width="4" d="M-500 1016H-476M-500 1028H-476M-384 1016H-360M-384 1028H-360"/></g></g>`;
+/** Dessin à la main, un caractère par pixel : K noir, W blanc, L ombre, B bleu. Pixels de 8, deux fois ceux de la chambre. */
+const sprite = (rows: string[], x: number, y: number) => ([["K", "#000"], ["W", "#fff"], ["L", "#8280ff"], ["B", "#00f"]] as const)
+  .map(([c, fill]) => `<path fill="${fill}" transform="translate(${x} ${y})" d="${pixels(rows.map((r) => r.replace(/./g, (v) => (v === c ? "#" : "."))), 8)}"/>`).join("");
+const catBody = ["..KK.........KK..", "..KWK.......KWK..", "..KWWK.....KWWK..", "..KBWWKKKKKWWBK..", "..KWWWBWBWBWWWK..", "..KWWWWBWBWWWWK..", ".KWWWWWWWWWWWWWK.", ".KWWWWWWWWWWWWWK.", ".KWWWWWWWWWWWWWK.", "KKLLWWWBBBWWWLLKK", ".KWWWWWWBWWWWWWK.", "..KWWWWWWWWWWWK..", "...KKKKKKKKKKK...",
+  "...KWWWWWWWWLK...", "...KWWWWWWWLLK...", "..KWWWWWWWWWLLK..", "..KWWWWWWWWLLLK..", "..KWWWWWWWWLLLK..", "..KWWWKWWWKWLLK..", "..KWWWKWWWKWLLK..", "..KWWWKWWWKWLLK..", "..KKKKKKKKKKKKK.."];
+const cat = `<g class="toy" data-toy="cat" data-raw=""><g class="cat"><g class="tail-a">${sprite(["...KK.", "..KWLK", "...KWK", "...KWK", "..KWLK", "KKWWK.", "WWWLK.", "KKKK.."], -384, 1080)}</g><g class="tail-b">${sprite([".KK...", "KWLK..", ".KWK..", ".KWLK.", "..KWK.", "KKWWK.", "WWWLK.", "KKKK.."], -384, 1080)}</g>
+  ${sprite(catBody, -504, 968)}<g class="eyes">${sprite(["KK.....KK", "KK.....KK", "KK.....KK"], -472, 1016)}</g><g class="smile">${sprite([".K.....K.", "K.K...K.K"], -472, 1024)}</g></g></g>`;
 
 // Un petit tir spatial tourne tout seul sur l'écran.
 const alien = (x: number, y: number) => `<path data-px="" fill="#fff" d="M${x} ${y}h4v4h-4zM${x + 16} ${y}h4v4h-4zM${x} ${y + 4}h20v12h-20zM${x + 4} ${y + 16}h4v4h-4zM${x + 12} ${y + 16}h4v4h-4zM${x - 4} ${y + 8}h4v4h-4zM${x + 20} ${y + 8}h4v4h-4z"/>`;
@@ -39,10 +44,10 @@ const dino = `<g class="toy" data-toy="dino"><g class="dino" transform="translat
 export const shelfTop = `<g>${radio}${lava}${dino}</g>`;
 
 /** Guirlande sous le bord de la table. */
-export const garland = `<g>${range(8).map((i) => {
+export const garland = `<g class="tap" data-toy="garland"><path data-raw="" fill="transparent" d="M-300 1106H1560V1144H-300Z"/>${range(8).map((i) => {
   const x = -236 + i * 220;
   return `<path fill="none" stroke="#00001e" stroke-width="5" d="M${x} 1106Q${x + 110} 1150 ${x + 220} 1106"/>${[[28, 1116], [82, 1126], [138, 1126], [192, 1116]].map(([dx, y], k) => `<path class="bulb" style="--i:${(i * 4 + k) % 3}" data-px="" fill="${(i + k) % 2 ? "#fff" : "#8280ff"}" d="M${x + dx - 6} ${y}h12v12h-4v4h-4v-4h-4z"/>`).join("")}`;
 }).join("")}</g>`;
 
 /** Neige derrière les carreaux. */
-export const snow = `<clipPath id="pane"><path d="M1024 -160H1256V484H1024Z"/></clipPath><g clip-path="url(#pane)">${range(14).map((i) => `<path class="flake" style="--i:${i}" data-px="" fill="#fff" d="M${1032 + ((i * 68) % 216)} -40h${i % 3 ? 4 : 8}v${i % 3 ? 4 : 8}h-${i % 3 ? 4 : 8}z"/>`).join("")}</g>`;
+export const snow = `<clipPath id="pane"><path d="M1024 -160H1256V484H1024Z"/></clipPath><g clip-path="url(#pane)">${range(14).map((i) => `<path class="flake" style="--i:${i}" data-px="" fill="#fff" d="M${1032 + ((i * 68) % 216)} -40h${i % 3 ? 4 : 8}v${i % 3 ? 4 : 8}h-${i % 3 ? 4 : 8}z"/>`).join("")}<path class="comet" data-px="" fill="#fff" d="M1240 -40h12v12h-12zM1252 -48h12v12h-12zM1264 -56h8v8h-8zM1276 -64h8v8h-8zM1292 -76h4v4h-4z"/></g>`;
