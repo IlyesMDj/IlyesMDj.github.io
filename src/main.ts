@@ -155,6 +155,7 @@ enterButton.addEventListener("click", () => (view === "os" ? leave() : enter()))
 deskMouse.addEventListener("click", () => enter());
 $("#monitor").addEventListener("click", () => enter());
 $("#console").addEventListener("click", () => enter("modo-rush"));
+document.querySelectorAll<SVGElement>("#world [data-open]").forEach((el) => el.addEventListener("click", () => enter(el.dataset.open)));
 addEventListener("wheel", (e) => view === "desk" && e.deltaY > 20 && enter(), { passive: true });
 
 let intro = null as gsap.core.Timeline | null;
@@ -225,6 +226,25 @@ function animate() {
     gsap.to(title.state, { vx: 600 + dx * 340, vy: 372 + dy * 120, duration: 0.9, ease: "power3", overwrite: "auto", onUpdate: update });
   };
   addEventListener("pointermove", move);
+
+  // Les affaires de sport répondent au clic.
+  const bounce = (ball: string, height: number, spin: number) =>
+    gsap
+      .timeline({ paused: true })
+      .set(ball, { transformOrigin: "50% 50%" })
+      .to(ball, { y: -height, duration: 0.42, ease: "power2.out" })
+      .to(ball, { y: 0, duration: 0.95, ease: "bounce.out" })
+      .fromTo(ball, { rotation: 0 }, { rotation: spin, duration: 1.37, ease: "power1.out" }, 0);
+  const lift = (one: string) => gsap.timeline({ paused: true }).to(`${one} .lift`, { y: -74, duration: 0.38, ease: "power2.out", repeat: 5, yoyo: true });
+  const toys: Record<string, gsap.core.Timeline> = {
+    football: bounce('[data-toy="football"] .ball', 230, 360),
+    handball: bounce('[data-toy="handball"] .ball', 150, -360),
+    dumbbell: lift('[data-toy="dumbbell"]'),
+    dumbbell2: lift('[data-toy="dumbbell2"]'),
+    kimono: gsap.timeline({ paused: true }).set(".belt", { transformOrigin: "50% 0%" }).to(".belt", { rotation: 26, duration: 0.25 }).to(".belt", { rotation: 0, duration: 2, ease: "elastic.out(1.2, 0.25)" }),
+    boots: gsap.timeline({ paused: true }).set(".boots", { svgOrigin: "1428 354" }).to(".boots", { rotation: 16, duration: 0.3 }).to(".boots", { rotation: 0, duration: 2.6, ease: "elastic.out(1.2, 0.22)" }),
+  };
+  document.querySelectorAll<SVGElement>("[data-toy]").forEach((el) => el.addEventListener("click", () => toys[el.dataset.toy!].restart()));
 
   // Clic sur le clavier : vague de touches. Clic sur la tasse : une gorgée.
   $("#keyboard").addEventListener("click", wave);

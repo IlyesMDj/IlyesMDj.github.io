@@ -295,5 +295,10 @@ export const ui = {
   cancel: ["ANNULER", "CANCEL", "CANCELAR"],
   missing: ["ALTERNANCE INTROUVABLE", "WORK-STUDY JOB NOT FOUND", "EMPLEO DUAL NO ENCONTRADO"],
   fix: ["RÉPARER", "FIX", "REPARAR"],
-  loading: ["CHARGEMENT...", "LOADING...", "CARGANDO..."],
+  loading: ["Allez, encore 2 répétitions", "Come on, 2 more reps", "Vamos, 2 repeticiones más"],
+  match: ["MI-TEMPS", "HALF-TIME", "DESCANSO"],
+  matchText: ["FOOT OU HAND ?", "FOOTBALL OR HANDBALL?", "¿FÚTBOL O BALONMANO?"],
+  both: ["LES DEUX", "BOTH", "LOS DOS"],
+  program: ["Programme", "Program", "Programa"],
+  about: ["À propos du projet", "About the project", "Sobre el proyecto"],
 } satisfies Record<string, T>;

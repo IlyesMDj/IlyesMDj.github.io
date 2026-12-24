@@ -1,4 +1,4 @@
-import { posters } from "./posters";
+import { gear, wall } from "./room";
 
 // Décor de l'écran 1. Repère : 1200 x 1357, prolongé de chaque côté pour les écrans larges.
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -52,14 +52,14 @@ function sparkler(cx: number, cy: number, r: number, n: number) {
     .join("");
 }
 
-const poster = `<g data-depth="0.35">
+const poster = `<g data-depth="0.35" data-open="event-42">
   <rect x="-112" y="-300" width="336" height="611" fill="#00000c"/>
-  <text x="-98" y="92" class="poster-title">CODE</text>
+  <text x="-98" y="92" class="poster-title">42</text>
   <g stroke="#d8d6ff" stroke-width="2">${sparkler(96, 164, 54, 34)}</g>
   <g stroke="#8280ff" stroke-width="2">${sparkler(-30, 178, 44, 26)}${sparkler(176, 186, 34, 22)}</g>
   <path fill="none" stroke="#4644ff" stroke-width="3" d="M96 164 L74 262M-30 178 L-14 262M176 186 L168 262"/>
   <path fill="url(#dots)" d="M-112 262c30-30 60-30 84-4 18-34 62-38 86-4 22-32 66-30 82 2 20-22 60-20 84 6v49H-112z"/>
-  <text x="-96" y="294" class="poster-small">ILYÉS MEDJDOUB, PARIS, 2026</text></g>`;
+  <text x="-96" y="294" class="poster-small">HACKATHON AI FIRST, NOV. 2026</text></g>`;
 
 const nightWindow = `<g data-depth="0.35">
   <rect x="960" y="-600" width="350" height="1141" fill="#0000be" stroke="#00001e" stroke-width="3"/>
@@ -127,10 +127,10 @@ const handheld = `<g id="console"><path fill="#00000c" opacity=".55" d="M-292 10
   <circle class="btn-a" cx="-45" cy="962" r="11" fill="#00f" stroke="#00001e" stroke-width="2.5"/><circle class="btn-b" cx="-70" cy="988" r="11" fill="#00f" stroke="#00001e" stroke-width="2.5"/>
   <path fill="#8280ff" d="M-66 1012h30v4h-30zM-66 1020h30v4h-30z"/></g></g>`;
 
-const extras = `<g data-depth="-0.3"><g transform="translate(-250 800)">
-  ${range(3).map((i) => `<g transform="translate(${[0, 16, 5][i]} ${-i * 13})" stroke="#00001e" stroke-width="2.5" stroke-linejoin="round"><path fill="${["#0000be", "#8280ff", "#0000be"][i]}" d="M0 62H150V74H0Z"/><path fill="${["#2a28e6", "#d8d6ff", "#2a28e6"][i]}" d="M18 0H132L150 62H0Z"/><path fill="#fff" d="M30 30H120L127 62H23Z"/><path fill="#8280ff" d="M50 0H102L105 18H47Z"/></g>`).join("")}</g>
+const extras = `<g data-depth="-0.3">
   ${handheld}
   <path id="cord" fill="none" stroke="#8280ff" stroke-width="5" d=""/>
+  ${gear}
   <g id="desk-mouse"><path fill="#00000c" opacity=".55" d="M1196 1000Q1246 1030 1306 1000L1300 1020Q1246 1036 1200 1018Z"/>
   <g class="body"><path fill="#d8d6ff" stroke="#00001e" stroke-width="3" d="M1194 930Q1200 880 1238 880T1288 930L1298 988Q1296 1012 1246 1012T1190 988Z"/>
   <path class="left-button" fill="#fff" stroke="#00001e" stroke-width="3" d="M1194 932Q1202 881 1240 881V940Q1214 938 1194 932Z"/>
@@ -146,13 +146,15 @@ export const world = `<svg id="stage" viewBox="90 40 1020 1110" preserveAspectRa
     <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><path fill="#2a28e6" d="M0 0h4v4H0zM4 4h4v4H4z"/></pattern>
     <pattern id="dotsDark" width="8" height="8" patternUnits="userSpaceOnUse"><path fill="#00001e" d="M0 0h4v4H0zM4 4h4v4H4z"/></pattern>
     <pattern id="dotsLight" width="8" height="8" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0zM4 4h4v4H4z"/></pattern>
+    ${[2, 3, 4].map((n, i) => `<pattern id="glow${i}" width="8" height="8" patternUnits="userSpaceOnUse"><path fill="#0000c8" d="M0 0h${n}v${n}h-${n}zM4 4h${n}v${n}h-${n}z"/></pattern>`).join("")}
     <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#00f" fill-opacity=".05" d="M0 0h4v1.5H0z"/></pattern>
     <pattern id="wall" x="57" width="62.8" height="100" patternUnits="userSpaceOnUse"><path fill="#4644dc" d="M0 0h1.6v100H0z"/></pattern>
   </defs>
   <rect x="-3000" y="-2000" width="7200" height="2700" fill="#fff"/><rect x="-3000" y="-2000" width="7200" height="2700" fill="url(#wall)"/>
-  ${poster}${posters}${nightWindow}
+  ${poster}${wall}${nightWindow}
   <rect x="-3000" y="647" width="7200" height="4000" fill="#00003c"/>
   <path fill="#00002a" d="M84 1042H1116L1330 1700V4600H-130V1700Z"/>
+  <clipPath id="desktop"><path d="M-3000 647H4200V3000H-3000Z"/></clipPath><g clip-path="url(#desktop)"><ellipse cx="609" cy="800" rx="1120" ry="330" fill="url(#glow0)"/><ellipse cx="609" cy="800" rx="900" ry="250" fill="url(#glow1)"/><ellipse cx="609" cy="800" rx="730" ry="185" fill="url(#glow2)"/></g>
   <rect x="-16" y="690" width="1232" height="213" rx="106" fill="#d8d6ff" stroke="#00000c" stroke-width="6"/>
   <ellipse cx="655" cy="797" rx="474" ry="82" fill="#8280ff"/>
   <g id="monitor">${monitor}</g>${cup}${extras}

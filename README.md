@@ -24,6 +24,6 @@ npm run dev
 | `src/content.ts` | projets, expériences, événements, compétences, formation |
 | `src/i18n.ts` | textes du bureau et de la barre |
 | `src/os.ts` | fenêtres |
-| `src/world.ts`, `src/posters.ts` | dessin de la pièce |
+| `src/world.ts`, `src/room.ts` | dessin de la chambre |
+| `src/programs.ts` | un petit programme par grand projet |
 
-Police des posters : DotGothic16, licence SIL OFL (`src/fonts/`).
