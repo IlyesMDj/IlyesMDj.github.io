@@ -8,7 +8,11 @@ export const tr = (t: T, lang: Lang) => {
   return text.replace(/ (?=[:;?!%])|(?<=\d) (?=\d{3}\b)/g, "\u00a0");
 };
 
-export type Entry = { id: string; name: T; context: T; summary: T; points: T[]; tools?: string; links?: { label: T; url: string }[] };
+export type Entry = { id: string; name: T; context: T; summary: T; points: T[]; tools?: string; links?: { label: T; url: string }[]; images?: Picture[]; opens?: string };
+/** `pixel` : version tramée en bleu, remplacée par la photo en couleurs au survol ou au clic. */
+export type Picture = { src: string; pixel?: string; width: number; height: number; alt: T };
+
+const photo = (name: string, width: number, height: number, alt: T): Picture => ({ src: `/img/${name}.webp`, pixel: `/img/${name}-pixel.png`, width, height, alt });
 
 const code = (repo: string) => ({ label: ["Voir le code", "View the code", "Ver el código"] as T, url: `https://github.com/${repo}` });
 const mine = (repo: string) => code(`IlyesMDj/${repo}`);
@@ -17,6 +21,7 @@ export const projects: Entry[] = [
   {
     id: "kanda-ged", name: "Kanda.GED",
     context: ["Stage chez ISO-K Menuiseries, 2026", "Internship at ISO-K Menuiseries, 2026", "Prácticas en ISO-K Menuiseries, 2026"],
+    images: [{ src: "/img/kanda-ged.webp", width: 473, height: 421, alt: ["Visionneuse de Kanda.GED : champs lus dans un bon de commande et croquis découpés, données du client masquées", "Kanda.GED viewer: fields read from an order form and cropped sketches, client data hidden", "Visor de Kanda.GED: campos leídos en una orden de pedido y croquis recortados, datos del cliente ocultos"] }],
     summary: ["Gestion de documents sécurisée : les fichiers sont chiffrés, lus par OCR et classés. C'est une preuve de concept, qui fonctionne de bout en bout.", "Secure document management: files are encrypted, read by OCR and classified. It is a proof of concept that works end to end.", "Gestión segura de documentos: los archivos se cifran, se leen con OCR y se clasifican. Es una prueba de concepto que funciona de principio a fin."],
     points: [
       ["Clean Architecture en 4 couches, 11 cas d'usage, 3 accès : WinForms, WPF et API REST", "Clean Architecture in 4 layers, 11 use cases, 3 ways in: WinForms, WPF and REST API", "Clean Architecture en 4 capas, 11 casos de uso, 3 accesos: WinForms, WPF y API REST"],
@@ -62,6 +67,7 @@ export const projects: Entry[] = [
   {
     id: "ferrum-term", name: "ferrum-term",
     context: ["Projet personnel, 2026", "Personal project, 2026", "Proyecto personal, 2026"],
+    images: [{ src: "/img/ferrum-term.webp", width: 1000, height: 440, alt: ["Fenêtre de ferrum-term avec ses couleurs et ses styles de texte", "ferrum-term window showing its colours and text styles", "Ventana de ferrum-term con sus colores y estilos de texto"] }],
     summary: ["Un terminal pour Windows écrit en Rust, avec des onglets et une image de fond.", "A Windows terminal written in Rust, with tabs and a background image.", "Un terminal para Windows escrito en Rust, con pestañas e imagen de fondo."],
     points: [
       ["Tests, format et analyse du code lancés à chaque envoi", "Tests, formatting and linting run on every push", "Pruebas, formato y análisis en cada envío"],
@@ -102,10 +108,11 @@ export const projects: Entry[] = [
   {
     id: "modo-rush", name: "MODO RUSH",
     context: ["Game jam AI First, 2026", "AI First game jam, 2026", "Game jam AI First, 2026"],
+    images: [{ src: "/img/modo-rush.webp", width: 966, height: 600, alt: ["Écran d'accueil de MODO RUSH avec les règles du jeu", "MODO RUSH home screen with the rules", "Pantalla de inicio de MODO RUSH con las reglas"] }],
     summary: ["Un jeu où tu modères le chat d'un live en 2 minutes. Conçu et livré en 1 h 45. Attention, langage cru.", "A game where you moderate a live chat for 2 minutes. Built and shipped in 1 h 45. Strong language.", "Un juego donde moderas el chat de un directo en 2 minutos. Hecho y entregado en 1 h 45. Lenguaje fuerte."],
     points: [["161 messages à trier, sans aucune bibliothèque", "161 messages to sort, with no library", "161 mensajes que clasificar, sin ninguna biblioteca"]],
     tools: "JavaScript, Canvas, Web Audio, Claude Code",
-    links: [{ label: ["Jouer", "Play", "Jugar"], url: "https://ilyesmdj.github.io/modo-rush/" }, mine("modo-rush")],
+    links: [{ label: ["Plein écran", "Full screen", "Pantalla completa"], url: "https://ilyesmdj.github.io/modo-rush/" }, mine("modo-rush")],
   },
   {
     id: "bot-instagram", name: ["Bot Instagram", "Instagram bot", "Bot de Instagram"],
@@ -117,6 +124,7 @@ export const projects: Entry[] = [
   {
     id: "poc-wpf", name: ["Commandes WPF", "WPF orders", "Pedidos WPF"],
     context: ["Stage chez ISO-K Menuiseries, 2026", "Internship at ISO-K Menuiseries, 2026", "Prácticas en ISO-K Menuiseries, 2026"],
+    images: [{ src: "/img/poc-wpf.webp", width: 1000, height: 399, alt: ["Tableau de bord de l'application : chiffre d'affaires, commandes du mois et dernières commandes", "The app's dashboard: revenue, orders this month and latest orders", "Panel de la aplicación: facturación, pedidos del mes y últimos pedidos"] }],
     summary: ["Application de bureau qui gère les commandes d'une menuiserie et crée les factures en PDF.", "Desktop app that manages a joinery company's orders and creates PDF invoices.", "Aplicación de escritorio que gestiona los pedidos de una carpintería y crea facturas en PDF."],
     points: [["Séparation stricte Vue, ViewModel et Modèle", "Strict View, ViewModel and Model separation", "Separación estricta entre Vista, ViewModel y Modelo"]],
     tools: "C#, WPF, MVVM, Entity Framework Core, SQLite, QuestPDF",
@@ -138,6 +146,7 @@ export const projects: Entry[] = [
   {
     id: "calendrier", name: ["L'Avent-ure Anime", "Anime advent calendar", "Calendario de Adviento anime"],
     context: ["Meetup AI First, 2026", "AI First meetup, 2026", "Meetup AI First, 2026"],
+    images: [{ src: "/img/calendrier.webp", width: 1000, height: 575, alt: ["Page du calendrier, découpée en cases de manga", "The calendar page, split into manga panels", "Página del calendario, dividida en viñetas de manga"] }],
     summary: ["Calendrier de l'Avent en ligne façon planche de manga, avec un anime par case.", "Online advent calendar styled like a manga page, with one anime per box.", "Calendario de Adviento en línea con estilo de página de manga, con un anime por casilla."],
     points: [["Un robot GitHub Actions publie les cases, dont les textes sont chiffrés", "A GitHub Actions robot publishes the boxes, whose texts are encrypted", "Un robot de GitHub Actions publica las casillas, con textos cifrados"]],
     tools: "JavaScript, Node.js, GitHub Actions, AniList",
@@ -201,8 +210,51 @@ export const jobs: Entry[] = [
   },
 ];
 
+export const events: Entry[] = [
+  {
+    id: "event-42", name: "AI First × 42 Paris",
+    context: ["Hackathon, novembre 2026", "Hackathon, November 2026", "Hackathon, noviembre de 2026"],
+    summary: ["J'ai présenté au micro l'Assistant RH construit avec mon équipe.", "I presented the HR Assistant built with my team, on stage.", "Presenté al micrófono el Asistente RR. HH. creado con mi equipo."],
+    points: [], opens: "assistant-rh",
+    images: [photo("hackathon-42", 240, 280, ["Ilyés Medjdoub au micro devant l'Assistant RH projeté sur un écran", "Ilyés Medjdoub at the microphone in front of the HR Assistant on a screen", "Ilyés Medjdoub al micrófono ante el Asistente RR. HH. en una pantalla"])],
+  },
+  {
+    id: "event-avent", name: ["Meetup AI First", "AI First meetup", "Meetup AI First"],
+    context: ["Décembre 2026", "December 2026", "Diciembre de 2026"],
+    summary: ["J'ai présenté mon calendrier de l'Avent anime aux participants.", "I showed my anime advent calendar to the attendees.", "Presenté mi calendario de Adviento anime a los asistentes."],
+    points: [], opens: "calendrier",
+    images: [
+      photo("calendrier-1", 340, 208, ["Ilyés Medjdoub présente le calendrier de l'Avent anime sur un grand écran", "Ilyés Medjdoub presenting the anime advent calendar on a large screen", "Ilyés Medjdoub presenta el calendario de Adviento anime en una pantalla grande"]),
+      photo("calendrier-2", 275, 157, ["Ilyés Medjdoub montre une case ouverte du calendrier", "Ilyés Medjdoub pointing at an open box of the calendar", "Ilyés Medjdoub señala una casilla abierta del calendario"]),
+    ],
+  },
+  {
+    id: "event-jam", name: ["Game jam AI First", "AI First game jam", "Game jam AI First"],
+    context: "2026",
+    summary: ["Un jeu web conçu et livré en 1 h 45 avec des agents IA.", "A web game designed and shipped in 1 h 45 with AI agents.", "Un juego web diseñado y entregado en 1 h 45 con agentes de IA."],
+    points: [], opens: "modo-rush",
+  },
+  {
+    id: "event-staff42", name: "Staff42 × Padoa",
+    context: ["Meetup tech, novembre 2026", "Tech meetup, November 2026", "Meetup técnico, noviembre de 2026"],
+    summary: ["Mon premier meetup avec Staff42, la communauté des Staff Engineers, chez Padoa.", "My first meetup with Staff42, the Staff Engineers community, hosted by Padoa.", "Mi primer meetup con Staff42, la comunidad de Staff Engineers, en Padoa."],
+    points: [["J'y ai surtout appris que ces rencontres ne sont pas réservées aux experts", "My main lesson: these events are not only for experts", "Lo que más aprendí: estos encuentros no son solo para expertos"]],
+  },
+];
+
+/** Repris du CV, plus SQL Server (Kanda.GED). */
+export const skills: { name: T; items: string[] }[] = [
+  { name: ["Langages", "Languages", "Lenguajes"], items: ["PHP", "C#", "Python", "Java", "JavaScript", "TypeScript", "Dart", "SQL", "C", "Bash"] },
+  { name: ["Frameworks et mobile", "Frameworks and mobile", "Frameworks y móvil"], items: ["Symfony", ".NET 8", "Flutter", "FastAPI", "Android Studio", "Java Servlets", "Tailwind CSS", "SQLAlchemy"] },
+  { name: ["Bases et données", "Databases and data", "Bases y datos"], items: ["PostgreSQL", "MySQL", "SQL Server", "SQLite", "MongoDB", "Redis", "CockroachDB", "pandas", "scikit-learn", "Power BI"] },
+  { name: ["IA et agents", "AI and agents", "IA y agentes"], items: ["Claude Code", "Ollama", "Groq", "Tesseract"] },
+  { name: ["Tests et DevOps", "Testing and DevOps", "Pruebas y DevOps"], items: ["Pytest", "JUnit", "Playwright", "Selenium", "Appium", "Docker", "Jenkins", "GitHub Actions", "Git", "Linux"] },
+  { name: ["Architecture et méthodes", "Architecture and methods", "Arquitectura y métodos"], items: ["Clean Architecture", "MVC", "MVVM", "SOLID", "UML", "API REST", "OAuth 2.0", "RGPD", "Scrum", "Figma"] },
+];
+
 export const studies: { when: T; what: T; where: string }[] = [
   { when: ["Depuis sept. 2026", "Since Sept. 2026", "Desde sept. de 2026"], what: "Master of Science Cloud & Mobile", where: "SUPINFO Paris" },
+  { when: ["Juin 2026", "June 2026", "Junio de 2026"], what: ["Certificat Claude 101", "Claude 101 certificate", "Certificado Claude 101"], where: "Anthropic" },
   { when: "2024 - 2026", what: ["BUT Informatique, 2e et 3e années", "BUT degree in Computer Science, years 2 and 3", "BUT Informática, 2.º y 3.er año"], where: "Université Sorbonne Paris Nord, Villetaneuse" },
   { when: "2022 - 2024", what: ["BTS SIO, option SLAM", "BTS SIO diploma, software track", "BTS SIO, opción desarrollo"], where: "Lycée Louise Michel, Bobigny" },
   { when: "2021 - 2022", what: ["BUT Informatique, 1re année", "BUT degree in Computer Science, year 1", "BUT Informática, 1.er año"], where: "IUT de Montreuil" },
@@ -214,6 +266,16 @@ export const ui = {
   projects: ["PROJETS", "PROJECTS", "PROYECTOS"],
   jobs: ["EXPÉRIENCES", "EXPERIENCE", "EXPERIENCIA"],
   studies: ["FORMATION", "EDUCATION", "FORMACIÓN"],
+  skills: ["COMPÉTENCES", "SKILLS", "HABILIDADES"],
+  events: ["ÉVÉNEMENTS", "EVENTS", "EVENTOS"],
+  pickTool: ["Clique sur un outil plein pour voir les projets qui l'utilisent.", "Click a filled tool to see the projects that use it.", "Haz clic en una herramienta rellena para ver los proyectos que la usan."],
+  usedIn: ["Utilisé dans", "Used in", "Usado en"],
+  spoken: ["Français, anglais B1, espagnol A2", "French, English B1, Spanish A2", "Francés, inglés B1, español A2"],
+  seeProject: ["Voir le projet", "See the project", "Ver el proyecto"],
+  photoHint: ["Afficher la photo en couleurs", "Show the photo in colour", "Mostrar la foto en color"],
+  play: ["Jouer ici", "Play here", "Jugar aquí"],
+  gameWarning: ["Ce jeu contient des insultes et des blagues crues. Il se joue mieux sur ordinateur, avec du son.", "This game contains insults and crude jokes, in French. It plays best on a computer, with sound.", "Este juego contiene insultos y bromas groseras, en francés. Se juega mejor en ordenador, con sonido."],
+  gameStart: ["Lancer le jeu", "Start the game", "Iniciar el juego"],
   contact: ["CONTACT", "CONTACT", "CONTACTO"],
   cv: ["CV.PDF", "CV.PDF", "CV.PDF"],
   close: ["Fermer", "Close", "Cerrar"],

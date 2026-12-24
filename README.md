@@ -1,0 +1,29 @@
+# Portfolio d'Ilyés Medjdoub
+
+Un bureau rétro en pixels : on clique sur la souris, on entre dans l'écran, et chaque projet s'ouvre dans sa fenêtre.
+
+**En ligne : https://ilyesmdj.github.io/**
+
+- Français, anglais et espagnol
+- Animations avec GSAP, dessins en SVG et en canvas, sans framework
+- Le site respecte le réglage système « réduire les animations » ; le bouton « Animations » permet de le changer
+
+## Lancer en local
+
+```bash
+npm ci
+npm run dev
+```
+
+`npm run build` vérifie les types et crée le site dans `dist/`. Chaque push sur `main` le publie avec GitHub Actions.
+
+## Où changer quoi
+
+| Fichier | Contenu |
+|---|---|
+| `src/content.ts` | projets, expériences, événements, compétences, formation |
+| `src/i18n.ts` | textes du bureau et de la barre |
+| `src/os.ts` | fenêtres |
+| `src/world.ts`, `src/posters.ts` | dessin de la pièce |
+
+Police des posters : DotGothic16, licence SIL OFL (`src/fonts/`).

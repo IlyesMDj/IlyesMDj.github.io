@@ -1,5 +1,5 @@
 import { gsap } from "gsap";
-import { jobs, projects, studies, tr, ui, type Entry, type T } from "./content";
+import { events, jobs, projects, skills, studies, tr, ui, type Entry, type Picture, type T } from "./content";
 import { currentLang } from "./i18n";
 import { calm } from "./motion";
 import { drawSkull } from "./skull";
@@ -13,15 +13,32 @@ const icon = {
   folder: '<path d="M1 3h5l1 2h8v9H1z"/><path class="cut" d="M2 7h12v6H2z"/>',
   file: '<path d="M3 1h7l3 3v11H3z"/><path class="cut" d="M5 6h6v1H5zM5 8h6v1H5zM5 10h4v1H5z"/>',
   mail: '<path d="M1 3h14v10H1z"/><path class="cut" d="M2 4h1v1h1v1h1v1h1v1h4V7h1V6h1V5h1V4h1v8H2z"/>',
+  tool: '<path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/><path class="cut" d="M3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3z"/>',
   game: '<path d="M3 4h10v1h2v7h-3v-2H4v2H1V5h2z"/><path class="cut" d="M4 6h1v1h1v1H5v1H4V8H3V7h1zM11 6h2v2h-2z"/>',
 };
 const svg = (name: keyof typeof icon) => `<svg viewBox="0 0 16 16" aria-hidden="true">${icon[name]}</svg>`;
 const launcher = (id: string, name: T, kind: keyof typeof icon) => `<button type="button" class="launcher" data-open="${id}">${svg(kind)}<span>${t(name)}</span></button>`;
 const list = (entries: Entry[]) => `<p class="count">${entries.length} ${t(ui.items)}</p><div class="files">${entries.map((e) => launcher(e.id, e.name, e.id === "modo-rush" ? "game" : "file")).join("")}</div>`;
 
-const entryBody = (e: Entry) => `<p class="context">${t(e.context)}</p><p class="lead">${t(e.summary)}</p><ul>${e.points.map((p) => `<li>${t(p)}</li>`).join("")}</ul>
+const picture = (p: Picture) => {
+  const img = (src: string, alt: string, name = "") => `<img src="${src}" width="${p.width}" height="${p.height}" alt="${alt}" class="${name}" loading="lazy">`;
+  const alt = t(p.alt).replaceAll('"', "&quot;");
+  if (!p.pixel) return img(p.src, alt, "shot");
+  return `<button type="button" class="photo" data-photo aria-pressed="false" aria-label="${t(ui.photoHint)}">${img(p.src, alt)}${img(p.pixel, "", "pixel")}</button>`;
+};
+
+const uses = (tool: string) => {
+  // Mot entier : « Java » ne doit pas trouver « JavaScript », ni « C » trouver « C# ».
+  const word = new RegExp(`(^|[^\\w#+.])${tool.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w#+])`, "i");
+  return [...projects, ...jobs].filter((e) => e.tools && word.test(e.tools));
+};
+const skillsBody = () => `<p>${t(ui.pickTool)}</p>${skills.map((g) => `<h3>${t(g.name)}</h3><div class="palette">${g.items.map((i) => (uses(i).length ? `<button type="button" data-skill="${i}" aria-pressed="false">${i}</button>` : `<span>${i}</span>`)).join("")}</div>`).join("")}
+  <div class="used" aria-live="polite"></div><p class="tools">${t(ui.spoken)}</p>`;
+
+const entryBody = (e: Entry) => `<p class="context">${t(e.context)}</p><p class="lead">${t(e.summary)}</p>${e.images ? `<div class="pictures">${e.images.map(picture).join("")}</div>` : ""}${e.points.length ? `<ul>${e.points.map((p) => `<li>${t(p)}</li>`).join("")}</ul>` : ""}
   ${e.tools ? `<p class="tools"><b>${t(ui.tools)}</b> ${e.tools}</p>` : ""}
-  ${e.links ? `<p class="actions">${e.links.map((l) => `<a class="btn" href="${l.url}" target="_blank" rel="noopener">${t(l.label)}</a>`).join("")}</p>` : ""}`;
+  ${e.opens ? `<p class="actions">${btn(`data-open="${e.opens}"`, ui.seeProject)}</p>` : ""}
+  ${e.links ? `<p class="actions">${e.id === "modo-rush" ? btn('data-open="game"', ui.play) : ""}${e.links.map((l) => `<a class="btn" href="${l.url}" target="_blank" rel="noopener">${t(l.label)}</a>`).join("")}</p>` : ""}`;
 
 const error = (text: T, buttons: string): Spec => ({ title: ui.error, tone: "black", width: 330, body: () => `<p class="alert"><i aria-hidden="true">X</i>${t(text)}</p><p class="actions center">${buttons}</p>` });
 const btn = (attribute: string, label: T) => `<button type="button" class="btn" ${attribute}>${t(label)}</button>`;
@@ -41,12 +58,15 @@ const specs: Record<string, Spec> = {
       <label for="c-message">${t(ui.message)}</label><textarea id="c-message" name="message" rows="4" required></textarea><button class="btn">${t(ui.send)}</button></form>
       <p class="mail"><a href="mailto:ilyes.medjd@gmail.com">ilyes.medjd@gmail.com</a></p>`,
   },
+  skills: { title: ui.skills, tone: "black", width: 640, body: skillsBody },
+  events: { title: ui.events, tone: "white", width: 560, body: () => list(events) },
+  game: { title: "MODO RUSH", tone: "black", width: 1060, body: () => `<p class="alert"><i aria-hidden="true">!</i><span>${t(ui.gameWarning)}</span></p><p class="actions center">${btn("data-play", ui.gameStart)}${btn("data-close", ui.cancel)}</p>` },
   virus: { title: ui.virus, tone: "blue", width: 340, body: () => `<canvas class="skull" aria-hidden="true"></canvas><p class="center">${t(ui.virusText)}</p><p class="actions center">${btn('data-open="contact"', ui.recruit)}</p>` },
   coffee: { ...error(ui.coffee, ""), body: () => `<p class="alert"><i aria-hidden="true">X</i>${t(ui.coffee)}</p><p class="actions center">${btn("data-spawn", ui.retry)}${btn("data-close", ui.cancel)}</p>` },
   missing: { title: ui.error, tone: "white", width: 360, body: () => `<p class="alert"><i aria-hidden="true">X</i>${t(ui.missing)}</p><p class="actions center">${btn('data-open="contact"', ui.fix)}</p>` },
   loading: { title: "FILE.EXE", tone: "blue", width: 320, body: () => `<p>${t(ui.loading)}</p><div class="progress" aria-hidden="true">${"<i></i>".repeat(14)}</div>` },
 };
-for (const e of [...projects, ...jobs]) specs[e.id] = { title: e.name, tone: "blue", width: 580, body: () => entryBody(e) };
+for (const e of [...projects, ...jobs, ...events]) specs[e.id] = { title: e.name, tone: "blue", width: 580, body: () => entryBody(e) };
 
 /** Fenêtres du décor : fermables et déplaçables, absentes sur mobile. */
 const decor: [string, number, number][] = [["coffee", 0.6, 0.62], ["coffee", 0.588, 0.6], ["coffee", 0.576, 0.58], ["loading", 0.13, 0.78], ["missing", 0.4, 0.74], ["virus", 0.74, 0.05]];
@@ -61,6 +81,8 @@ export function createOs(root: HTMLElement) {
   let cascade = 0;
 
   function fill(el: HTMLElement) {
+    // Changer de langue ne doit pas couper une partie en cours.
+    if (el.querySelector("iframe")) return;
     const { spec } = windows.get(el)!;
     el.querySelector("h2")!.textContent = t(spec.title);
     el.querySelector(".x")!.setAttribute("aria-label", `${t(ui.close)} ${t(spec.title)}`);
@@ -127,6 +149,20 @@ export function createOs(root: HTMLElement) {
     const target = e.target as HTMLElement;
     const opener = target.closest<HTMLElement>("[data-open]");
     const win = target.closest<HTMLElement>(".win");
+    const shot = target.closest<HTMLElement>("[data-photo]");
+    const skill = target.closest<HTMLElement>("[data-skill]");
+    if (shot) shot.setAttribute("aria-pressed", String(shot.getAttribute("aria-pressed") !== "true"));
+    if (skill && win) {
+      win.querySelectorAll("[data-skill]").forEach((b) => b.setAttribute("aria-pressed", String(b === skill)));
+      const tool = skill.dataset.skill!;
+      win.querySelector(".used")!.innerHTML = `<p>${t(ui.usedIn)} <b>${tool}</b></p><p class="actions">${uses(tool).map((e) => btn(`data-open="${e.id}"`, e.name)).join("")}</p>`;
+    }
+    if (win && target.closest("[data-play]")) {
+      win.classList.add("playing");
+      win.querySelector(".body")!.innerHTML = '<iframe src="https://ilyesmdj.github.io/modo-rush/" title="MODO RUSH" allow="autoplay"></iframe>';
+      place(win, Number(gsap.getProperty(win, "x")), 8);
+      win.querySelector("iframe")!.focus();
+    }
     if (opener) open(opener.dataset.open!, opener);
     else if (win && target.closest("[data-close]")) close(win);
     else if (win && target.closest("[data-spawn]") && windows.size < 24) {
@@ -190,7 +226,7 @@ export function createOs(root: HTMLElement) {
   });
 
   function renderIcons() {
-    icons.innerHTML = launcher("profile", ui.profile, "file") + launcher("projects", ui.projects, "folder") + launcher("jobs", ui.jobs, "folder") + launcher("studies", ui.studies, "file") + launcher("contact", ui.contact, "mail") +
+    icons.innerHTML = launcher("profile", ui.profile, "file") + launcher("projects", ui.projects, "folder") + launcher("jobs", ui.jobs, "folder") + launcher("skills", ui.skills, "tool") + launcher("events", ui.events, "folder") + launcher("studies", ui.studies, "file") + launcher("contact", ui.contact, "mail") +
       `<a class="launcher" href="/CV_Ilyes_MEDJDOUB.pdf" target="_blank" rel="noopener">${svg("file")}<span>${t(ui.cv)}</span></a>`;
   }
   renderIcons();
