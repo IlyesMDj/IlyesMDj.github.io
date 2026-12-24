@@ -1,0 +1,237 @@
+import { type Lang } from "./i18n";
+
+/** [français, anglais, espagnol] ; une chaîne simple vaut pour les trois langues. */
+export type T = string | [string, string, string];
+export const tr = (t: T, lang: Lang) => {
+  const text = typeof t === "string" ? t : t[{ fr: 0, en: 1, es: 2 }[lang]];
+  // Espace insécable avant la ponctuation double et entre les milliers.
+  return text.replace(/ (?=[:;?!%])|(?<=\d) (?=\d{3}\b)/g, "\u00a0");
+};
+
+export type Entry = { id: string; name: T; context: T; summary: T; points: T[]; tools?: string; links?: { label: T; url: string }[] };
+
+const code = (repo: string) => ({ label: ["Voir le code", "View the code", "Ver el código"] as T, url: `https://github.com/${repo}` });
+const mine = (repo: string) => code(`IlyesMDj/${repo}`);
+
+export const projects: Entry[] = [
+  {
+    id: "kanda-ged", name: "Kanda.GED",
+    context: ["Stage chez ISO-K Menuiseries, 2026", "Internship at ISO-K Menuiseries, 2026", "Prácticas en ISO-K Menuiseries, 2026"],
+    summary: ["Gestion de documents sécurisée : les fichiers sont chiffrés, lus par OCR et classés. C'est une preuve de concept, qui fonctionne de bout en bout.", "Secure document management: files are encrypted, read by OCR and classified. It is a proof of concept that works end to end.", "Gestión segura de documentos: los archivos se cifran, se leen con OCR y se clasifican. Es una prueba de concepto que funciona de principio a fin."],
+    points: [
+      ["Clean Architecture en 4 couches, 11 cas d'usage, 3 accès : WinForms, WPF et API REST", "Clean Architecture in 4 layers, 11 use cases, 3 ways in: WinForms, WPF and REST API", "Clean Architecture en 4 capas, 11 casos de uso, 3 accesos: WinForms, WPF y API REST"],
+      ["Chiffrement AES-256-GCM par blocs, jusqu'à 50 Go par fichier", "AES-256-GCM encryption in blocks, up to 50 GB per file", "Cifrado AES-256-GCM por bloques, hasta 50 GB por archivo"],
+      ["Classifieur ML.NET : 86 % de réponses justes, contre 64 % avec des règles fixes", "ML.NET classifier: 86% correct answers, against 64% with fixed rules", "Clasificador ML.NET: 86 % de aciertos, frente al 64 % con reglas fijas"],
+      ["Plus de 345 tests automatisés", "More than 345 automated tests", "Más de 345 pruebas automatizadas"],
+    ],
+    tools: "C#, .NET 8, SQL Server, Entity Framework Core, ML.NET, Tesseract, LlamaParse, xUnit",
+  },
+  {
+    id: "assistant-rh", name: ["Assistant RH", "HR Assistant", "Asistente RR. HH."],
+    context: ["Projet d'équipe, hackathon AI First × 42 Paris, 2026", "Team project, AI First × 42 Paris hackathon, 2026", "Proyecto en equipo, hackathon AI First × 42 París, 2026"],
+    summary: ["Aide un recruteur à lire et comparer des CV avec une IA locale. Aucun CV ne quitte la machine.", "Helps a recruiter read and compare CVs with a local AI. No CV ever leaves the machine.", "Ayuda a leer y comparar CV con una IA local. Ningún CV sale del ordenador."],
+    points: [
+      ["Les informations sensibles (âge, nationalité, santé) sont masquées", "Sensitive details (age, nationality, health) are hidden", "Los datos sensibles (edad, nacionalidad, salud) se ocultan"],
+      ["Ni note ni classement : c'est le recruteur qui décide", "No score, no ranking: the recruiter decides", "Sin nota ni clasificación: decide la persona que recluta"],
+      ["397 tests dans le dépôt", "397 tests in the repository", "397 pruebas en el repositorio"],
+    ],
+    tools: "Python, FastAPI, React, TypeScript, SQLite, Ollama (Ministral 3), Claude Code", links: [mine("AI-FIRST-IA-LOCAL")],
+  },
+  {
+    id: "arxiv-llm-insights", name: "arXiv LLM Insights",
+    context: ["Projet universitaire avec Thales, à 4, puis réécrit seul", "University project with Thales, team of 4, then rewritten alone", "Proyecto universitario con Thales, equipo de 4, luego reescrito en solitario"],
+    summary: ["Cherche des articles scientifiques sur arXiv, puis un LLM en tire mots-clés, synthèse, problème et solution.", "Finds scientific papers on arXiv, then an LLM extracts keywords, summary, problem and solution.", "Busca artículos científicos en arXiv y un LLM extrae palabras clave, síntesis, problema y solución."],
+    points: [
+      ["Réécriture en Clean Architecture, typage strict", "Rewritten in Clean Architecture with strict typing", "Reescrito en Clean Architecture con tipado estricto"],
+      ["124 tests, lancés sur Python 3.10 à 3.13", "124 tests, run on Python 3.10 to 3.13", "124 pruebas, ejecutadas en Python 3.10 a 3.13"],
+      ["Tableau de bord, export Excel et CSV", "Dashboard, Excel and CSV export", "Panel de control, exportación a Excel y CSV"],
+    ],
+    tools: "Python, Streamlit, pandas, Groq (Llama 3.3), GitHub Actions", links: [mine("arxiv-llm-insights")],
+  },
+  {
+    id: "trackstar", name: "TRACKSTAR",
+    context: ["Projet universitaire, équipe de 6, 2025-2026", "University project, team of 6, 2025-2026", "Proyecto universitario, equipo de 6, 2025-2026"],
+    summary: ["Application mobile qui recommande des musiques selon tes swipes, sans connexion Internet.", "Mobile app that recommends music from your swipes, with no Internet connection.", "Aplicación móvil que recomienda música según tus swipes, sin conexión a Internet."],
+    points: [
+      ["Environ 30 000 titres embarqués dans l'application", "About 30,000 tracks stored inside the app", "Unas 30 000 canciones incluidas en la aplicación"],
+      ["80 % de titres proches de tes goûts, 20 % de découverte", "80% close to your taste, 20% discovery", "80 % cercano a tus gustos, 20 % de descubrimiento"],
+      ["Mon rôle : modélisation de la base, intégration back-end, écrans Flutter", "My role: database design, back-end integration, Flutter screens", "Mi papel: diseño de la base, integración back-end, pantallas Flutter"],
+    ],
+    tools: "Flutter, Dart, SQLite, Python, scikit-learn", links: [code("YannMKD/sae-but3-eco-mobile")],
+  },
+  {
+    id: "ferrum-term", name: "ferrum-term",
+    context: ["Projet personnel, 2026", "Personal project, 2026", "Proyecto personal, 2026"],
+    summary: ["Un terminal pour Windows écrit en Rust, avec des onglets et une image de fond.", "A Windows terminal written in Rust, with tabs and a background image.", "Un terminal para Windows escrito en Rust, con pestañas e imagen de fondo."],
+    points: [
+      ["Tests, format et analyse du code lancés à chaque envoi", "Tests, formatting and linting run on every push", "Pruebas, formato y análisis en cada envío"],
+      ["Émulation confiée à la bibliothèque alacritty_terminal", "Emulation handled by the alacritty_terminal library", "Emulación a cargo de la biblioteca alacritty_terminal"],
+    ],
+    tools: "Rust, egui, ConPTY, GitHub Actions", links: [mine("ferrum-term")],
+  },
+  {
+    id: "alternance-radar", name: "AlternanceRadar",
+    context: ["Projet personnel, 2026", "Personal project, 2026", "Proyecto personal, 2026"],
+    summary: ["Rassemble les offres d'alternance, retire les doublons, les note selon mon profil et suit mes candidatures.", "Gathers work-study offers, removes duplicates, scores them against my profile and tracks my applications.", "Reúne ofertas de formación dual, quita duplicados, las puntúa según mi perfil y sigue mis candidaturas."],
+    points: [
+      ["Plus de 10 sources lues en parallèle", "More than 10 sources read in parallel", "Más de 10 fuentes leídas en paralelo"],
+      ["Plus de 400 tests", "More than 400 tests", "Más de 400 pruebas"],
+    ],
+    tools: "Python, Playwright, BeautifulSoup, SQLite, Pytest", links: [mine("AlternanceRadar")],
+  },
+  {
+    id: "netbouquet", name: "NetBouquet",
+    context: ["Réécriture d'un projet d'études, 2026", "Rewrite of a school project, 2026", "Reescritura de un proyecto de estudios, 2026"],
+    summary: ["Boutique en ligne de bouquets et de plantes : catalogue, panier, commandes et administration.", "Online shop for bouquets and plants: catalogue, cart, orders and admin.", "Tienda en línea de ramos y plantas: catálogo, carrito, pedidos y administración."],
+    points: [
+      ["Failles de l'ancienne version corrigées : injections SQL, XSS, CSRF, mots de passe en clair", "Old version's flaws fixed: SQL injection, XSS, CSRF, plain-text passwords", "Fallos de la versión anterior corregidos: inyección SQL, XSS, CSRF, contraseñas en claro"],
+      ["17 cas d'utilisation, 67 tests", "17 use cases, 67 tests", "17 casos de uso, 67 pruebas"],
+    ],
+    tools: "PHP 8.3, MySQL, PHPUnit", links: [mine("netbouquet")],
+  },
+  {
+    id: "chantiers", name: ["Gestionnaire de chantiers", "Building site manager", "Gestor de obras"],
+    context: ["Test technique pour J4R Échafaudages, 2026", "Technical test for J4R Échafaudages, 2026", "Prueba técnica para J4R Échafaudages, 2026"],
+    summary: ["Suit les chantiers et les équipements, et change leur statut sans recharger la page.", "Tracks building sites and equipment, and updates their status without reloading the page.", "Sigue las obras y los equipos, y cambia su estado sin recargar la página."],
+    points: [
+      ["Chaque échec est géré : hors ligne, délai dépassé, accès refusé, conflit", "Every failure is handled: offline, timeout, access denied, conflict", "Cada fallo está gestionado: sin conexión, tiempo agotado, acceso denegado, conflicto"],
+      ["Règle métier isolée et testée", "Business rule isolated and tested", "Regla de negocio aislada y probada"],
+    ],
+    tools: "Symfony 6.4, PHP 8.3, MySQL 8, Docker, JavaScript", links: [mine("mini-gestionnaire-chantiers")],
+  },
+  {
+    id: "modo-rush", name: "MODO RUSH",
+    context: ["Game jam AI First, 2026", "AI First game jam, 2026", "Game jam AI First, 2026"],
+    summary: ["Un jeu où tu modères le chat d'un live en 2 minutes. Conçu et livré en 1 h 45. Attention, langage cru.", "A game where you moderate a live chat for 2 minutes. Built and shipped in 1 h 45. Strong language.", "Un juego donde moderas el chat de un directo en 2 minutos. Hecho y entregado en 1 h 45. Lenguaje fuerte."],
+    points: [["161 messages à trier, sans aucune bibliothèque", "161 messages to sort, with no library", "161 mensajes que clasificar, sin ninguna biblioteca"]],
+    tools: "JavaScript, Canvas, Web Audio, Claude Code",
+    links: [{ label: ["Jouer", "Play", "Jugar"], url: "https://ilyesmdj.github.io/modo-rush/" }, mine("modo-rush")],
+  },
+  {
+    id: "bot-instagram", name: ["Bot Instagram", "Instagram bot", "Bot de Instagram"],
+    context: ["Stage chez Maison Asteria, 2025", "Internship at Maison Asteria, 2025", "Prácticas en Maison Asteria, 2025"],
+    summary: ["Pilote l'application Android Instagram pour animer le compte de l'entreprise.", "Drives the Instagram Android app to keep the company's account active.", "Controla la aplicación Android de Instagram para animar la cuenta de la empresa."],
+    points: [["Historique des actions, limites par jour et mode d'essai sans action réelle", "Action history, daily limits and a dry-run mode", "Historial de acciones, límites diarios y modo de prueba sin acciones reales"]],
+    tools: "Python, Appium, Selenium, ADB",
+  },
+  {
+    id: "poc-wpf", name: ["Commandes WPF", "WPF orders", "Pedidos WPF"],
+    context: ["Stage chez ISO-K Menuiseries, 2026", "Internship at ISO-K Menuiseries, 2026", "Prácticas en ISO-K Menuiseries, 2026"],
+    summary: ["Application de bureau qui gère les commandes d'une menuiserie et crée les factures en PDF.", "Desktop app that manages a joinery company's orders and creates PDF invoices.", "Aplicación de escritorio que gestiona los pedidos de una carpintería y crea facturas en PDF."],
+    points: [["Séparation stricte Vue, ViewModel et Modèle", "Strict View, ViewModel and Model separation", "Separación estricta entre Vista, ViewModel y Modelo"]],
+    tools: "C#, WPF, MVVM, Entity Framework Core, SQLite, QuestPDF",
+  },
+  {
+    id: "arboretum", name: "Arboretum",
+    context: ["Réécriture d'un projet d'études, 2026", "Rewrite of a school project, 2026", "Reescritura de un proyecto de estudios, 2026"],
+    summary: ["Application console qui gère les arbres, les espèces et les zones d'un arboretum.", "Console app that manages the trees, species and areas of an arboretum.", "Aplicación de consola que gestiona los árboles, las especies y las zonas de un arboreto."],
+    points: [["16 cas d'utilisation, 78 cas de test", "16 use cases, 78 test cases", "16 casos de uso, 78 casos de prueba"]],
+    tools: "Java 21, Maven, JUnit, MySQL", links: [mine("arboretum")],
+  },
+  {
+    id: "voronoi", name: ["Diagrammes de Voronoï", "Voronoi diagrams", "Diagramas de Voronoi"],
+    context: ["Projet universitaire, équipe de 6, 2026", "University project, team of 6, 2026", "Proyecto universitario, equipo de 6, 2026"],
+    summary: ["Génère des diagrammes à partir de points, puis compare le code écrit par plusieurs IA.", "Generates diagrams from points, then compares the code written by several AIs.", "Genera diagramas a partir de puntos y compara el código escrito por varias IA."],
+    points: [["Ma part : la version DeepSeek, ses mesures de vitesse et mon rapport", "My part: the DeepSeek version, its speed measurements and my report", "Mi parte: la versión DeepSeek, sus mediciones de velocidad y mi informe"]],
+    tools: "Python, Matplotlib, Pytest",
+  },
+  {
+    id: "calendrier", name: ["L'Avent-ure Anime", "Anime advent calendar", "Calendario de Adviento anime"],
+    context: ["Meetup AI First, 2026", "AI First meetup, 2026", "Meetup AI First, 2026"],
+    summary: ["Calendrier de l'Avent en ligne façon planche de manga, avec un anime par case.", "Online advent calendar styled like a manga page, with one anime per box.", "Calendario de Adviento en línea con estilo de página de manga, con un anime por casilla."],
+    points: [["Un robot GitHub Actions publie les cases, dont les textes sont chiffrés", "A GitHub Actions robot publishes the boxes, whose texts are encrypted", "Un robot de GitHub Actions publica las casillas, con textos cifrados"]],
+    tools: "JavaScript, Node.js, GitHub Actions, AniList",
+    links: [{ label: ["Ouvrir", "Open", "Abrir"], url: "https://ilyesmdj.github.io/calendrier-avent-anime/" }, mine("calendrier-avent-anime")],
+  },
+  {
+    id: "anime-matcher", name: "Anime Matcher",
+    context: ["Projet personnel, 2025", "Personal project, 2025", "Proyecto personal, 2025"],
+    summary: ["Recommande des animes de romance selon ce que tu aimes, avec un système de cartes.", "Recommends romance anime from what you like, using cards.", "Recomienda animes de romance según tus gustos, con un sistema de cartas."],
+    points: [["1 047 animes retenus sur 16 214", "1,047 anime kept out of 16,214", "1 047 animes seleccionados entre 16 214"]],
+    tools: "Python, scikit-learn, Streamlit, pandas", links: [mine("AppRecommandationAnimeRomance")],
+  },
+];
+
+export const jobs: Entry[] = [
+  {
+    id: "j4r", name: "J4R Échafaudages",
+    context: ["Alternance, développeur full stack, oct. à déc. 2026, Lagny-sur-Marne", "Work-study, full stack developer, Oct. to Dec. 2026, Lagny-sur-Marne", "Formación dual, desarrollador full stack, oct. a dic. de 2026, Lagny-sur-Marne"],
+    summary: ["Applications métier pour le commercial, les chantiers et la logistique.", "Business apps for sales, building sites and logistics.", "Aplicaciones de negocio para ventas, obras y logística."],
+    points: [
+      ["Fonctionnalités back-end et front-end en Symfony et JavaScript", "Back-end and front-end features in Symfony and JavaScript", "Funciones back-end y front-end en Symfony y JavaScript"],
+      ["Participation à l'architecture et à l'optimisation de la base MySQL", "Contribution to MySQL database design and optimisation", "Participación en la arquitectura y optimización de la base MySQL"],
+      ["Contribution à l'application mobile Flutter, correction de bugs et suivi de la production", "Contribution to the Flutter mobile app, bug fixing and production monitoring", "Contribución a la aplicación móvil Flutter, corrección de errores y seguimiento de producción"],
+    ],
+    tools: "Symfony, JavaScript, MySQL, Flutter",
+  },
+  {
+    id: "iso-k", name: "ISO-K Menuiseries",
+    context: ["Stage, développeur intégrateur IA, mai à sept. 2026, Harfleur", "Internship, AI integration developer, May to Sept. 2026, Harfleur", "Prácticas, desarrollador integrador de IA, mayo a sept. de 2026, Harfleur"],
+    summary: ["Création de Kanda.GED, un logiciel qui lit et classe les documents de l'entreprise.", "Creation of Kanda.GED, software that reads and classifies the company's documents.", "Creación de Kanda.GED, un programa que lee y clasifica los documentos de la empresa."],
+    points: [
+      ["Extraction des informations par OCR sur de vrais bons de commande", "Data extraction by OCR on real order forms", "Extracción de datos con OCR en pedidos reales"],
+      ["Filtrage du bruit visuel et correction des erreurs inventées par l'IA", "Visual noise filtering and correction of AI hallucinations", "Filtrado del ruido visual y corrección de errores inventados por la IA"],
+      ["Point quotidien et revues de code avec le tuteur", "Daily meeting and code reviews with my supervisor", "Reunión diaria y revisiones de código con el tutor"],
+    ],
+    tools: "C#, .NET 8, SQL Server, ML.NET, LlamaParse, Tesseract",
+  },
+  {
+    id: "asteria", name: "Maison Asteria",
+    context: ["Stage, développeur Python, juil. à août 2025, Bazainville", "Internship, Python developer, July to Aug. 2025, Bazainville", "Prácticas, desarrollador Python, julio a agosto de 2025, Bazainville"],
+    summary: ["Automatisation des tâches répétitives d'une petite entreprise.", "Automation of a small company's repetitive tasks.", "Automatización de tareas repetitivas de una pequeña empresa."],
+    points: [
+      ["Envoi d'e-mails et ajout de contacts sur plusieurs comptes Google", "Sending emails and adding contacts across several Google accounts", "Envío de correos y alta de contactos en varias cuentas de Google"],
+      ["Base de prospection PostgreSQL avec des profils fictifs", "PostgreSQL prospecting database with fictional profiles", "Base de prospección PostgreSQL con perfiles ficticios"],
+      ["Bot Instagram sur un appareil Android", "Instagram bot on an Android device", "Bot de Instagram en un dispositivo Android"],
+    ],
+    tools: "Python, Appium, Selenium, PostgreSQL, Gmail API",
+  },
+  {
+    id: "level-up", name: "Level Up Tech Consulting",
+    context: ["Stage, webmaster, janv. à mars 2024, Sceaux", "Internship, webmaster, Jan. to March 2024, Sceaux", "Prácticas, webmaster, enero a marzo de 2024, Sceaux"],
+    summary: ["Création et gestion de sites web.", "Creation and management of websites.", "Creación y gestión de sitios web."],
+    points: [["Maquettes d'interface sur Figma", "Interface mockups in Figma", "Maquetas de interfaz en Figma"], ["ERP et CRM internes sur Notion", "Internal ERP and CRM in Notion", "ERP y CRM internos en Notion"]],
+    tools: "WordPress, Figma, Notion",
+  },
+  {
+    id: "monod", name: ["Lycée Théodore Monod", "Théodore Monod high school", "Instituto Théodore Monod"],
+    context: ["Stage, technicien informatique, avr. à juin 2023, Noisy-le-Sec", "Internship, IT technician, April to June 2023, Noisy-le-Sec", "Prácticas, técnico informático, abril a junio de 2023, Noisy-le-Sec"],
+    summary: ["Support aux utilisateurs et gestion des incidents.", "User support and incident handling.", "Soporte a usuarios y gestión de incidencias."],
+    points: [["Déploiement de postes Windows 10 et d'imprimantes réseau", "Deployment of Windows 10 computers and network printers", "Despliegue de equipos Windows 10 e impresoras de red"]],
+  },
+];
+
+export const studies: { when: T; what: T; where: string }[] = [
+  { when: ["Depuis sept. 2026", "Since Sept. 2026", "Desde sept. de 2026"], what: "Master of Science Cloud & Mobile", where: "SUPINFO Paris" },
+  { when: "2024 - 2026", what: ["BUT Informatique, 2e et 3e années", "BUT degree in Computer Science, years 2 and 3", "BUT Informática, 2.º y 3.er año"], where: "Université Sorbonne Paris Nord, Villetaneuse" },
+  { when: "2022 - 2024", what: ["BTS SIO, option SLAM", "BTS SIO diploma, software track", "BTS SIO, opción desarrollo"], where: "Lycée Louise Michel, Bobigny" },
+  { when: "2021 - 2022", what: ["BUT Informatique, 1re année", "BUT degree in Computer Science, year 1", "BUT Informática, 1.er año"], where: "IUT de Montreuil" },
+  { when: "2021", what: ["Bac STMG Gestion-Finance, mention Bien", "Baccalauréat in Management and Finance, with honours", "Bachillerato STMG Gestión y Finanzas, con mención"], where: "Lycée Alfred Nobel, Clichy-sous-Bois" },
+];
+
+export const ui = {
+  profile: ["PROFIL.TXT", "PROFILE.TXT", "PERFIL.TXT"],
+  projects: ["PROJETS", "PROJECTS", "PROYECTOS"],
+  jobs: ["EXPÉRIENCES", "EXPERIENCE", "EXPERIENCIA"],
+  studies: ["FORMATION", "EDUCATION", "FORMACIÓN"],
+  contact: ["CONTACT", "CONTACT", "CONTACTO"],
+  cv: ["CV.PDF", "CV.PDF", "CV.PDF"],
+  close: ["Fermer", "Close", "Cerrar"],
+  tools: ["Outils", "Tools", "Herramientas"],
+  items: ["éléments", "items", "elementos"],
+  pitch: ["Je conçois des applications métier et j'y intègre de l'IA. Je pilote des agents qui codent, testent et relisent, puis je vérifie chaque livraison.", "I build business apps and add AI to them. I steer agents that code, test and review, then I check every delivery.", "Creo aplicaciones de negocio e integro IA en ellas. Dirijo agentes que programan, prueban y revisan, y luego verifico cada entrega."],
+  user: ["Nom", "Name", "Nombre"],
+  message: ["Message", "Message", "Mensaje"],
+  send: ["Écrire un e-mail", "Write an email", "Escribir un correo"],
+  mailSubject: ["Contact depuis ton portfolio", "Contact from your portfolio", "Contacto desde tu portfolio"],
+  virus: ["VIRUS DÉTECTÉ", "VIRUS DETECTED", "VIRUS DETECTADO"],
+  virusText: ["MOTIVATION TROP ÉLEVÉE", "MOTIVATION TOO HIGH", "MOTIVACIÓN DEMASIADO ALTA"],
+  recruit: ["RECRUTER", "HIRE", "CONTRATAR"],
+  error: ["ERREUR", "ERROR", "ERROR"],
+  coffee: ["PLUS DE CAFÉ", "OUT OF COFFEE", "NO QUEDA CAFÉ"],
+  retry: ["RÉESSAYER", "RETRY", "REINTENTAR"],
+  cancel: ["ANNULER", "CANCEL", "CANCELAR"],
+  missing: ["ALTERNANCE INTROUVABLE", "WORK-STUDY JOB NOT FOUND", "EMPLEO DUAL NO ENCONTRADO"],
+  fix: ["RÉPARER", "FIX", "REPARAR"],
+  loading: ["CHARGEMENT...", "LOADING...", "CARGANDO..."],
+} satisfies Record<string, T>;

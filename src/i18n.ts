@@ -9,6 +9,11 @@ const fr = {
   role: "Développeur full stack web & mobile",
   status: "En recherche d'alternance, disponible immédiatement",
   rhythm: "3 semaines entreprise / 1 semaine école",
+  enter: "Entrer",
+  leave: "Bureau",
+  motion: "Animations",
+  motionOff: "Activer les animations",
+  hint: ["CLIQUE", "SUR LA SOURIS"],
   screenRole: ["DÉVELOPPEUR", "FULL STACK"],
   screenSkills: ["WEB & MOBILE", "INTÉGRATION IA", "CLOUD"],
   screenStatus: ["EN RECHERCHE D'ALTERNANCE", "DISPONIBLE IMMÉDIATEMENT"],
@@ -24,6 +29,11 @@ const texts: Record<Lang, typeof fr> = {
     role: "Full stack web & mobile developer",
     status: "Looking for a work-study contract, available now",
     rhythm: "3 weeks at work / 1 week at school",
+    enter: "Enter",
+    leave: "Desk",
+    motion: "Animations",
+    motionOff: "Turn on animations",
+    hint: ["CLICK", "THE MOUSE"],
     screenRole: ["FULL STACK", "DEVELOPER"],
     screenSkills: ["WEB & MOBILE", "AI INTEGRATION", "CLOUD"],
     screenStatus: ["LOOKING FOR A WORK-STUDY JOB", "AVAILABLE NOW"],
@@ -36,6 +46,11 @@ const texts: Record<Lang, typeof fr> = {
     role: "Desarrollador full stack web y móvil",
     status: "Busco un contrato de formación dual, disponible ya",
     rhythm: "3 semanas en empresa / 1 semana en la escuela",
+    enter: "Entrar",
+    leave: "Escritorio",
+    motion: "Animaciones",
+    motionOff: "Activar animaciones",
+    hint: ["HAZ CLIC", "EN EL RATÓN"],
     screenRole: ["DESARROLLADOR", "FULL STACK"],
     screenSkills: ["WEB Y MÓVIL", "INTEGRACIÓN IA", "CLOUD"],
     screenStatus: ["BUSCO FORMACIÓN DUAL", "DISPONIBLE AHORA MISMO"],
@@ -47,16 +62,26 @@ export function initialLang(): Lang {
   return langs.find((l) => l === wanted[0]) ?? langs.find((l) => l === wanted[1]) ?? "fr";
 }
 
+let current: Lang = "fr";
+export const currentLang = () => current;
+
+/** Remplit les textes marqués data-i18n dans une partie de la page. */
+function fillTexts(root: ParentNode) {
+  const t = texts[current];
+  root.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => (el.textContent = t[el.dataset.i18n as "role"]));
+}
+document.addEventListener("translate", (e) => fillTexts((e as CustomEvent<HTMLElement>).detail));
+
 export function applyLang(lang: Lang) {
   const t = texts[lang];
+  current = lang;
   localStorage.setItem("lang", lang);
   document.documentElement.lang = lang;
   document.title = t.title;
-  const lookup = (key: string) => t[key as "role"];
-  document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => (el.textContent = lookup(el.dataset.i18n!)));
+  fillTexts(document);
   document
     .querySelectorAll<HTMLElement>("[data-i18n-label]")
-    .forEach((el) => el.setAttribute("aria-label", lookup(el.dataset.i18nLabel!)));
+    .forEach((el) => el.setAttribute("aria-label", t[el.dataset.i18nLabel as "role"]));
   document.querySelectorAll<SVGTSpanElement>("[data-line]").forEach((el) => {
     const [key, index] = el.dataset.line!.split(".");
     el.textContent = t[key as "screenRole"][Number(index)] ?? "";
@@ -64,4 +89,5 @@ export function applyLang(lang: Lang) {
   document
     .querySelectorAll<HTMLElement>("[data-lang]")
     .forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.lang === lang)));
+  document.dispatchEvent(new Event("langchange"));
 }
