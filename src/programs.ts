@@ -1,5 +1,6 @@
 // Un petit logiciel par projet. Chacun rejoue une idée réelle du projet, avec des données inventées.
 import { jobs, projects, skills, type T } from "./content";
+import { bloom, portrait, scene } from "./drawings";
 import { calm } from "./motion";
 import { pixels } from "./room";
 
@@ -23,8 +24,6 @@ const seal = async (text: string) => {
   const sealed = await crypto.subtle.encrypt({ name: "AES-GCM", iv: crypto.getRandomValues(new Uint8Array(12)) }, key, new TextEncoder().encode(text));
   return [...new Uint8Array(sealed)].slice(0, 44).map((b) => b.toString(16).padStart(2, "0")).join(" ");
 };
-/** Image abstraite et symétrique, toujours la même pour un même numéro. */
-const mosaic = (seed: number, density: number) => Array.from({ length: 72 }, (_, i) => (Math.abs((Math.sin((i + 1) * 12.99 + seed * 78.23) * 43758.5) % 1) < density ? `M${i % 6} ${Math.floor(i / 6)}h1v1h-1zM${11 - (i % 6)} ${Math.floor(i / 6)}h1v1h-1z` : "")).join("");
 
 /* ---------- Kanda.GED : trier, puis chiffrer pour de vrai ---------- */
 const folders: T[] = [["FACTURES", "INVOICES", "FACTURAS"], ["DEVIS", "QUOTES", "PRESUPUESTOS"], ["COMMANDES", "ORDERS", "PEDIDOS"]];
@@ -112,14 +111,14 @@ const trackstar: Program["run"] = (host, { t }) => {
   const liked: number[] = [];
   let now = 5;
   let audio: AudioContext | null = null;
-  host.innerHTML = `<div class="track"><div class="cover"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"></svg><p aria-live="polite"><b></b><span></span></p></div>
+  host.innerHTML = `<div class="track"><div class="cover"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><p aria-live="polite"><b></b><span></span></p></div>
     <svg class="map" viewBox="-4 -4 108 108" role="img" aria-label="${t(["Carte des titres par énergie et humeur", "Map of tracks by energy and mood", "Mapa de canciones por energía y ánimo"])}"></svg></div>
     <div class="deck">${button(`data-swipe="0" aria-label="${t(["Je passe", "Skip", "Paso"])}"`, "X")}${button("data-listen", t(["Écouter", "Listen", "Escuchar"]))}${button(`data-swipe="1" aria-label="${t(["J'aime", "Like", "Me gusta"])}"`, `<svg width="28" height="24" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>`)}</div>
     <p class="note">${t(["Titres et sons inventés. L'application réelle en contient environ 30 000.", "Made-up tracks and sounds. The real app holds about 30,000.", "Canciones y sonidos inventados. La aplicación real tiene unas 30 000."])}</p>`;
   const taste = () => [0, 1].map((k) => liked.reduce((sum, i) => sum + tracks[i].v[k], 0) / liked.length);
   const draw = (why: T) => {
     const [e, m] = tracks[now].v;
-    $(host, ".cover svg").innerHTML = `<path fill="${m > 0.5 ? "#00f" : "#00001e"}" d="M0 0h12v12H0z"/><path fill="#fff" d="${mosaic(now, 0.25 + e * 0.5)}"/>`;
+    $(host, ".cover svg").innerHTML = scene(now);
     $(host, ".cover b").textContent = tracks[now].name;
     $(host, ".cover span").textContent = t(why);
     const heart = liked.length ? taste().map((n) => n * 100) : null;
@@ -291,29 +290,27 @@ const radar: Program["run"] = (host, { t }) => {
 };
 
 /* ---------- NetBouquet : une boutique qu'on peut attaquer ---------- */
-const flower = [".##.##.", "#######", "###.###", ".##.##.", "...#...", "..##...", "...##..", "...#..."];
-const leaf = ["...#...", ".#.#.#.", ".#####.", "..###..", "...#...", ".#####.", ".#####.", "..###.."];
 // Catalogue et prix repris de database/02-seed.sql.
-const goods: [T, number, string[], number][] = [
-  [["Bouquet jaune", "Yellow bouquet", "Ramo amarillo"], 24.9, flower, 3],
-  [["Bouquet mixte", "Mixed bouquet", "Ramo variado"], 29.5, flower, 4],
-  [["Bouquet prune", "Plum bouquet", "Ramo ciruela"], 32, flower, 5],
-  [["Ficus", "Ficus", "Ficus"], 45, leaf, 1],
-  [["Plante fleurie", "Flowering plant", "Planta con flores"], 38, leaf, 2],
-  [["Composition mixte", "Mixed arrangement", "Composición mixta"], 52, leaf, 3],
+const goods: [T, number, number, number][] = [
+  [["Bouquet jaune", "Yellow bouquet", "Ramo amarillo"], 24.9, 0, 3],
+  [["Bouquet mixte", "Mixed bouquet", "Ramo variado"], 29.5, 0, 4],
+  [["Bouquet prune", "Plum bouquet", "Ramo ciruela"], 32, 0, 5],
+  [["Ficus", "Ficus", "Ficus"], 45, 1, 1],
+  [["Plante fleurie", "Flowering plant", "Planta con flores"], 38, 1, 2],
+  [["Composition mixte", "Mixed arrangement", "Composición mixta"], 52, 1, 3],
 ];
 const bouquet: Program["run"] = (host, { t }) => {
   const cart = new Map<number, number>();
   const attack = "' OR 1=1 --";
   const euro = (n: number) => `${n.toFixed(2).replace(".", ",")}\u00a0€`;
-  const art = (rows: string[], n: number) => Array.from({ length: n }, (_, i) => `<path transform="translate(${i * (28 / n)} ${(i % 2) * 4})" d="${pixels(rows, 1.6)}"/>`).join("");
+  const art = (kind: number, n: number) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${(i - (n - 1) / 2) * (kind ? 16 : 20)} 20 76)">${bloom(kind)}</g>`).join("");
   host.innerHTML = `<form class="find"><label>${t(["Chercher", "Search", "Buscar"])} <input name="q" autocomplete="off"></label>${button("data-attack", t(["Tenter une injection SQL", "Try an SQL injection", "Probar una inyección SQL"]))}</form><p class="verdict" aria-live="polite"></p>
     <div class="shop"><div class="shelf"></div><aside class="receipt" aria-live="polite"></aside></div>`;
   const input = $<HTMLInputElement>(host, "input");
   const show = () => {
     const q = input.value.trim().toLowerCase();
     const found = goods.map((g, i) => [g, i] as const).filter(([g]) => t(g[0]).toLowerCase().includes(q));
-    $(host, ".shelf").innerHTML = found.map(([[name, price, rows, n], i]) => `<button type="button" data-buy="${i}"><svg viewBox="0 0 40 18" shape-rendering="crispEdges" aria-hidden="true">${art(rows, n)}</svg>${t(name)}<b>${euro(price)}</b></button>`).join("");
+    $(host, ".shelf").innerHTML = found.map(([[name, price, kind, n], i]) => `<button type="button" data-buy="${i}"><svg viewBox="-60 0 160 76" aria-hidden="true">${art(kind, n)}</svg>${t(name)}<b>${euro(price)}</b></button>`).join("");
     $(host, ".verdict").textContent = q === attack.toLowerCase()
       ? t(["0 résultat. La requête est préparée : l'attaque est lue comme un simple nom de fleur. L'ancienne version l'aurait exécutée.", "0 results. The query is prepared, so the attack is read as a plain flower name. The old version would have run it.", "0 resultados. La consulta está preparada: el ataque se lee como un simple nombre de flor. La versión antigua lo habría ejecutado."])
       : found.length ? "" : t(["Aucune fleur à ce nom", "No flower by that name", "Ninguna flor con ese nombre"]);
@@ -528,7 +525,7 @@ const instagram: Program["run"] = (host, { t }) => {
   let dry = true;
   let at = 0;
   let timer = 0;
-  host.innerHTML = `<div class="bot"><div class="phone"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"></svg><b></b></div><div>
+  host.innerHTML = `<div class="bot"><div class="phone"><svg viewBox="0 0 120 120" aria-hidden="true"></svg><b></b></div><div>
     <div class="deck">${button("data-run", "")}${button('data-dry aria-pressed="true"', t(["Mode essai", "Dry run", "Modo prueba"]))}</div>
     <dl class="bars"><dt>${t(["J'aime", "Likes", "Me gusta"])}</dt><dd><i></i><b></b></dd><dt>${t(["Commentaires", "Comments", "Comentarios"])}</dt><dd><i></i><b></b></dd></dl><pre class="log" aria-live="polite"></pre></div></div>
     <p class="note">${t(["Comptes et limites inventés pour la démo. Rien n'est envoyé.", "Accounts and limits made up for the demo. Nothing is sent.", "Cuentas y límites inventados para la demo. No se envía nada."])}</p>`;
@@ -536,7 +533,7 @@ const instagram: Program["run"] = (host, { t }) => {
   const say = (line: string) => (log.textContent = [...log.textContent!.split("\n"), line].slice(-6).join("\n").trim());
   const show = () => {
     const id = feed[at % feed.length];
-    $(host, ".phone svg").innerHTML = `<path fill="${id % 2 ? "#00f" : "#00001e"}" d="M0 0h12v12H0z"/><path fill="#fff" d="${mosaic(id, 0.45)}"/>`;
+    $(host, ".phone svg").innerHTML = portrait(id);
     $(host, ".phone b").textContent = `${t(["compte", "account", "cuenta"])}_0${id}`;
     $(host, "[data-run]").textContent = timer ? t(["Arrêter", "Stop", "Parar"]) : t(["Lancer le bot", "Start the bot", "Iniciar el bot"]);
     (["like", "comment"] as const).forEach((kind, i) => {
@@ -780,7 +777,7 @@ const matcher: Program["run"] = (host, { t }) => {
     const ranked = shows.map((_, i) => ({ i, score: vectors[i].reduce((sum, n, k) => sum + (n * taste[k]) / length, 0) })).filter(({ i }) => !seen.has(i)).sort((a, b) => b.score - a.score);
     if (ranked.length) now = ranked[0].i;
     $(host, ".card").innerHTML = ranked.length
-      ? `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#00001e" d="M0 0h12v12H0z"/><path fill="#fff" d="${mosaic(now + 20, 0.5)}"/></svg><b>${t(shows[now][0])}</b><span>${shows[now][1].join(", ")}</span>`
+      ? `<svg viewBox="0 0 120 120" aria-hidden="true">${scene(now + 40)}</svg><b>${t(shows[now][0])}</b><span>${shows[now][1].join(", ")}</span>`
       : button("data-again", t(["Recommencer", "Start again", "Empezar de nuevo"]));
     host.querySelectorAll<HTMLButtonElement>("[data-vote]").forEach((el) => (el.disabled = !ranked.length));
     $(host, ".verdict").textContent = !ranked.length ? t(["Tu as tout vu !", "You have seen them all!", "¡Los has visto todos!"]) : liked.length ? t(["Le plus proche de tes goûts :", "Closest to your taste:", "Lo más cercano a tus gustos:"]) : t(["Aime un titre pour lancer le calcul", "Like a title to start the maths", "Marca un título para empezar el cálculo"]);

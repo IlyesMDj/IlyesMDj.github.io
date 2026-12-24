@@ -14,7 +14,8 @@ type Spec = { title: T; tone?: "blue" | "black" | "white"; width: number; body: 
 const shortcut = (id: string, name: T, action = `data-open="${id}"`) => `<button type="button" class="launcher" data-icon="${id}" ${action}>${face(id)}<span>${t(name)}</span></button>`;
 const face = (id: string) => `<img src="/art/icon-${id}.png" width="64" height="64" alt="">`;
 /** Chaque projet a sa jaquette, dessinée dans tools/art.html. */
-const shelf = () => `<button type="button" class="first" data-open="${projects[0].id}"><img src="/art/${projects[0].id}.png" width="160" height="208" alt=""><span><i>${t(ui.startHere)}</i><b>${t(projects[0].name)}</b><span>${t(projects[0].summary)}</span><em>${t(ui.tryIt)}</em></span></button><h3>${t(ui.otherProjects)}</h3><div class="covers">${projects.slice(1).map((e) => `<button type="button" class="cover" data-open="${e.id}"><img src="/art/${e.id}.png" width="160" height="208" alt=""><span>${t(e.name)}</span></button>`).join("")}</div>`;
+const jacket = (e: Entry, size = "") => `<button type="button" class="cover ${size}" data-open="${e.id}"><img src="/art/${e.id}.png" width="160" height="208" alt=""><span>${t(e.name)}</span></button>`;
+const shelf = ([first, ...others]: Entry[], hello: T, action: T, rest: T) => `<button type="button" class="first" data-open="${first.id}"><img src="/art/${first.id}.png" width="160" height="208" alt=""><span><i>${t(hello)}</i><b>${t(first.name)}</b><span>${t(first.summary)}</span><em>${t(action)}</em></span></button><h3>${t(rest)}</h3><div class="covers">${others.map((e) => jacket(e)).join("")}</div>`;
 const rows = (entries: Entry[]) => `<div class="rows">${entries.map((e) => `<button type="button" data-open="${e.id}"><b>${t(e.name)}</b><span>${t(e.context)}</span></button>`).join("")}</div>`;
 
 
@@ -37,6 +38,12 @@ const entryBody = (e: Entry) => `<p class="context">${t(e.context)}</p><p class=
   ${e.tools ? `<p class="tools"><b>${t(ui.tools)}</b> ${e.tools}</p>` : ""}
   ${e.opens ? `<p class="actions">${btn(`data-open="${e.opens}"`, ui.seeProject)}</p>` : ""}
   ${e.links ? `<p class="actions">${e.id === "modo-rush" ? btn('data-open="game"', ui.play) : ""}${e.links.map((l) => `<a class="btn" href="${l.url}" target="_blank" rel="noopener">${t(l.label)}</a>`).join("")}</p>` : ""}`;
+
+/** Expériences et formation : une page à lire, avec son illustration. */
+const sheetBody = (e: Entry) => `<div class="fiche"><img src="/art/${e.id}.png" width="160" height="208" alt=""><div><p class="big">${t(e.name)}</p><p class="facts">${t(e.context).split(", ").map((f) => `<span>${f}</span>`).join("")}</p><p class="lead">${t(e.summary)}</p></div></div>
+  ${e.points.length ? `<h3>${t(ui.missions)}</h3><ol class="missions">${e.points.map((p) => `<li>${t(p)}</li>`).join("")}</ol>` : ""}
+  ${e.tools ? `<h3>${t(ui.tools)}</h3><p class="facts">${e.tools.split(", ").map((f) => `<span>${f}</span>`).join("")}</p>` : ""}
+  ${e.related ? `<h3>${t(ui.linked)}</h3><div class="linked">${[...projects, ...jobs].filter((p) => e.related!.includes(p.id)).map((p) => jacket(p, "mini")).join("")}</div>` : ""}`;
 
 const btn = (attribute: string, label: T) => `<button type="button" class="btn" ${attribute}>${t(label)}</button>`;
 
@@ -64,9 +71,9 @@ const specs: Record<string, Spec> = {
     body: () => `<div class="who">${picture(events[0].images![0])}<div><p class="big">Ilyés Medjdoub</p><p class="lead" data-i18n="role"></p><p>${t(ui.pitch)}</p><p class="tag"><span data-i18n="status"></span><br><span data-i18n="rhythm"></span></p></div></div>
       <p class="actions">${btn('data-open="contact"', ui.contact)}</p>`,
   },
-  projects: { title: ui.projects, tone: "black", width: 940, body: shelf },
-  jobs: { title: ui.jobs, tone: "white", width: 600, body: () => rows(jobs) },
-  studies: { title: ui.studies, tone: "blue", width: 560, body: () => `<dl class="studies">${studies.map((s) => `<dt>${t(s.when)}</dt><dd><b>${t(s.what)}</b><br>${s.where}</dd>`).join("")}</dl>` },
+  projects: { title: ui.projects, tone: "black", width: 940, body: () => shelf(projects, ui.startHere, ui.tryIt, ui.otherProjects) },
+  jobs: { title: ui.jobs, tone: "black", width: 760, body: () => shelf(jobs, ui.latest, ui.see, ui.before) },
+  studies: { title: ui.studies, tone: "black", width: 760, body: () => shelf(studies, ui.current, ui.see, ui.before) },
   contact: {
     title: ui.contact, tone: "black", width: 520,
     body: () => `<form id="contact"><label for="c-name">${t(ui.user)}</label><input id="c-name" name="name" autocomplete="name" required>
@@ -90,7 +97,8 @@ const specs: Record<string, Spec> = {
   match: { title: ui.match, tone: "blue", width: 300, body: () => `<p class="alert">${t(ui.matchText)}</p><p class="actions center">${btn("data-close", ui.both)}</p>` },
   loading: { title: "MUSCU.EXE", tone: "blue", width: 300, body: () => `<p>${t(ui.loading)}</p><div class="progress" aria-hidden="true">${"<i></i>".repeat(14)}</div>` },
 };
-for (const e of [...projects, ...jobs, ...events]) specs[e.id] = { title: e.name, tone: "blue", width: 580, body: () => entryBody(e) };
+for (const e of [...jobs, ...studies]) specs[e.id] = { title: e.name, tone: "blue", width: 760, body: () => sheetBody(e) };
+for (const e of [...projects, ...events]) specs[e.id] = { title: e.name, tone: "blue", width: 580, body: () => entryBody(e) };
 // Les projets qui ont leur programme s'ouvrent dessus ; la fiche passe dans un onglet.
 for (const [id, { width, tone }] of Object.entries(programs)) Object.assign(specs[id], { program: id, width, tone });
 
@@ -101,7 +109,7 @@ const jokes = ["virus", "coffee", "match", "loading", "missing"];
 const steps = ["profile", "projects", "jobs", "skills", "events", "studies", "contact"];
 const links: Record<string, { back?: string; next?: string }> = { custom: {}, game: { back: "modo-rush" } };
 steps.forEach((id, i) => (links[id] = { next: steps[i + 1] }));
-for (const [back, list] of [["projects", projects], ["jobs", jobs], ["events", events]] as const) list.forEach((e, i) => (links[e.id] = { back, next: list[i + 1]?.id }));
+for (const [back, list] of [["projects", projects], ["jobs", jobs], ["events", events], ["studies", studies]] as const) list.forEach((e, i) => (links[e.id] = { back, next: list[i + 1]?.id }));
 
 /** Case de la grille d'icônes. */
 const CELL = { w: 104, h: 92 };

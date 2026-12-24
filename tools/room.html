@@ -128,5 +128,5 @@ async function convert(parent, px = false) {
   return out;
 }
 const body = await convert(stage);
-window.room = `<svg id="stage" aria-hidden="true" shape-rendering="crispEdges"><defs>${stage.querySelector("#wall").outerHTML}</defs>${body}</svg>\n`;
+window.room = `<svg id="stage" aria-hidden="true" shape-rendering="crispEdges"><defs>${[...stage.querySelectorAll("#wall, #boards")].map((el) => el.outerHTML).join("")}</defs>${body}</svg>\n`;
 </script>

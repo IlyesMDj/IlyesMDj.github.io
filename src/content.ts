@@ -8,7 +8,7 @@ export const tr = (t: T, lang: Lang) => {
   return text.replace(/ (?=[:;?!%])|(?<=\d) (?=\d{3}\b)/g, "\u00a0");
 };
 
-export type Entry = { id: string; name: T; context: T; summary: T; points: T[]; tools?: string; links?: { label: T; url: string }[]; images?: Picture[]; opens?: string };
+export type Entry = { id: string; name: T; context: T; summary: T; points: T[]; tools?: string; links?: { label: T; url: string }[]; images?: Picture[]; opens?: string; related?: string[] };
 /** `pixel` : version tramée en bleu, remplacée par la photo en couleurs au survol ou au clic. */
 export type Picture = { src: string; pixel?: string; width: number; height: number; alt: T };
 
@@ -172,6 +172,7 @@ export const jobs: Entry[] = [
       ["Contribution à l'application mobile Flutter, correction de bugs et suivi de la production", "Contribution to the Flutter mobile app, bug fixing and production monitoring", "Contribución a la aplicación móvil Flutter, corrección de errores y seguimiento de producción"],
     ],
     tools: "Symfony, JavaScript, MySQL, Flutter",
+    related: ["chantiers"],
   },
   {
     id: "iso-k", name: "ISO-K Menuiseries",
@@ -183,6 +184,7 @@ export const jobs: Entry[] = [
       ["Point quotidien et revues de code avec le tuteur", "Daily meeting and code reviews with my supervisor", "Reunión diaria y revisiones de código con el tutor"],
     ],
     tools: "C#, .NET 8, SQL Server, ML.NET, LlamaParse, Tesseract",
+    related: ["kanda-ged", "poc-wpf"],
   },
   {
     id: "asteria", name: "Maison Asteria",
@@ -194,6 +196,7 @@ export const jobs: Entry[] = [
       ["Bot Instagram sur un appareil Android", "Instagram bot on an Android device", "Bot de Instagram en un dispositivo Android"],
     ],
     tools: "Python, Appium, Selenium, PostgreSQL, Gmail API",
+    related: ["bot-instagram"],
   },
   {
     id: "level-up", name: "Level Up Tech Consulting",
@@ -252,12 +255,37 @@ export const skills: { name: T; items: string[] }[] = [
   { name: ["Architecture et méthodes", "Architecture and methods", "Arquitectura y métodos"], items: ["Clean Architecture", "MVC", "MVVM", "SOLID", "UML", "API REST", "OAuth 2.0", "RGPD", "Scrum", "Figma"] },
 ];
 
-export const studies: { when: T; what: T; where: string }[] = [
-  { when: ["Depuis sept. 2026", "Since Sept. 2026", "Desde sept. de 2026"], what: "Master of Science Cloud & Mobile", where: "SUPINFO Paris" },
-  { when: "2024 - 2026", what: ["BUT Informatique, 2e et 3e années", "BUT degree in Computer Science, years 2 and 3", "BUT Informática, 2.º y 3.er año"], where: "Université Sorbonne Paris Nord, Villetaneuse" },
-  { when: "2022 - 2024", what: ["BTS SIO, option SLAM", "BTS SIO diploma, software track", "BTS SIO, opción desarrollo"], where: "Lycée Louise Michel, Bobigny" },
-  { when: "2021 - 2022", what: ["BUT Informatique, 1re année", "BUT degree in Computer Science, year 1", "BUT Informática, 1.er año"], where: "IUT de Montreuil" },
-  { when: "2021", what: ["Bac STMG Gestion-Finance, mention Bien", "Baccalauréat in Management and Finance, with honours", "Bachillerato STMG Gestión y Finanzas, con mención"], where: "Lycée Alfred Nobel, Clichy-sous-Bois" },
+export const studies: Entry[] = [
+  {
+    id: "supinfo", name: "Master of Science Cloud & Mobile",
+    context: ["Master en cours, SUPINFO Paris, depuis sept. 2026", "Master's in progress, SUPINFO Paris, since Sept. 2026", "Máster en curso, SUPINFO París, desde sept. de 2026"],
+    summary: ["Ma formation actuelle, en alternance : 3 semaines en entreprise, puis 1 semaine à l'école.", "My current course, as a work-study: 3 weeks in a company, then 1 week at school.", "Mi formación actual, en alternancia: 3 semanas en la empresa y 1 semana en la escuela."],
+    points: [], related: ["j4r"],
+  },
+  {
+    id: "but", name: ["BUT Informatique, 2e et 3e années", "BUT degree in Computer Science, years 2 and 3", "BUT Informática, 2.º y 3.er año"],
+    context: ["Bac +3, Université Sorbonne Paris Nord, Villetaneuse, 2024 - 2026", "3-year degree, Université Sorbonne Paris Nord, Villetaneuse, 2024 - 2026", "Título de 3 años, Université Sorbonne Paris Nord, Villetaneuse, 2024 - 2026"],
+    summary: ["Deux ans de projets en équipe et deux stages, en automatisation puis en intelligence artificielle.", "Two years of team projects and two internships, in automation and then in artificial intelligence.", "Dos años de proyectos en equipo y dos prácticas, en automatización y luego en inteligencia artificial."],
+    points: [], related: ["trackstar", "voronoi", "asteria", "iso-k"],
+  },
+  {
+    id: "bts", name: ["BTS SIO, option SLAM", "BTS SIO diploma, software track", "BTS SIO, opción desarrollo"],
+    context: ["Bac +2, Lycée Louise Michel, Bobigny, 2022 - 2024", "2-year diploma, Lycée Louise Michel, Bobigny, 2022 - 2024", "Título de 2 años, Lycée Louise Michel, Bobigny, 2022 - 2024"],
+    summary: ["SLAM veut dire « solutions logicielles et applications métiers ». J'y ai fait mes deux premiers stages en informatique.", "SLAM stands for software solutions and business applications. I did my first two IT internships there.", "SLAM significa soluciones de software y aplicaciones de negocio. Allí hice mis dos primeras prácticas en informática."],
+    points: [], related: ["monod", "level-up"],
+  },
+  {
+    id: "but-1", name: ["BUT Informatique, 1re année", "BUT degree in Computer Science, year 1", "BUT Informática, 1.er año"],
+    context: ["1re année, IUT de Montreuil, 2021 - 2022", "First year, IUT de Montreuil, 2021 - 2022", "Primer año, IUT de Montreuil, 2021 - 2022"],
+    summary: ["Ma première année d'informatique, juste après un bac de gestion.", "My first year of computer science, right after a management baccalauréat.", "Mi primer año de informática, justo después de un bachillerato de gestión."],
+    points: [],
+  },
+  {
+    id: "bac", name: ["Bac STMG Gestion-Finance", "Baccalauréat in Management and Finance", "Bachillerato STMG Gestión y Finanzas"],
+    context: ["Mention Bien, Lycée Alfred Nobel, Clichy-sous-Bois, 2021", "With honours, Lycée Alfred Nobel, Clichy-sous-Bois, 2021", "Con mención, Lycée Alfred Nobel, Clichy-sous-Bois, 2021"],
+    summary: ["Un bac technologique en gestion et en finance, obtenu avec la mention Bien.", "A technology baccalauréat in management and finance, passed with honours.", "Un bachillerato tecnológico en gestión y finanzas, aprobado con mención."],
+    points: [],
+  },
 ];
 
 export const ui = {
@@ -291,6 +319,12 @@ export const ui = {
   about: ["À propos du projet", "About the project", "Sobre el proyecto"],
   startHere: ["Commence par celui-ci", "Start with this one", "Empieza por este"],
   tryIt: ["Essayer", "Try it", "Probar"],
+  latest: ["Le plus récent", "The latest", "Lo más reciente"],
+  current: ["En ce moment", "Right now", "Ahora mismo"],
+  before: ["Avant", "Before that", "Antes"],
+  see: ["Voir la fiche", "See more", "Ver la ficha"],
+  missions: ["Ce que j'ai fait", "What I did", "Lo que hice"],
+  linked: ["À voir aussi", "See also", "Ver también"],
   otherProjects: ["Les autres projets", "The other projects", "Los otros proyectos"],
   virus: ["VIRUS DÉTECTÉ", "VIRUS DETECTED", "VIRUS DETECTADO"],
   virusText: ["MOTIVATION TROP ÉLEVÉE", "MOTIVATION TOO HIGH", "MOTIVACIÓN DEMASIADO ALTA"],

@@ -256,6 +256,11 @@ function animate() {
     dumbbell: lift,
     dumbbell2: lift,
     kimono: gsap.timeline({ paused: true }).set(".belt", { transformOrigin: "50% 0%" }).to(".belt", { rotation: 26, duration: 0.25 }).to(".belt", { rotation: 0, duration: 2, ease: "elastic.out(1.2, 0.25)" }),
+    plant: gsap.timeline({ paused: true }).fromTo(".leaf", { rotation: 0 }, { rotation: "random(-14, 14)", transformOrigin: "50% 100%", duration: 0.2, stagger: 0.03 }).to(".leaf", { rotation: 0, duration: 1.4, ease: "elastic.out(1, 0.3)", clearProps: "transform" }),
+    cat: gsap.timeline({ paused: true }).to(".cat", { y: -52, duration: 0.24, ease: "power2.out" }).to(".cat", { y: 0, duration: 0.3, ease: "power2.in" }),
+    radio: gsap.timeline({ paused: true }).fromTo('[data-toy="radio"]', { rotation: -2 }, { rotation: 2, transformOrigin: "50% 100%", duration: 0.14, repeat: 9, yoyo: true }).set('[data-toy="radio"]', { rotation: 0 }),
+    lava: gsap.timeline({ paused: true }).to(".blob", { fill: "#8280ff", duration: 0.2, stagger: 0.1, repeat: 5, yoyo: true }),
+    dino: gsap.timeline({ paused: true }).to(".dino", { y: -44, duration: 0.25, ease: "power2.out", repeat: 3, yoyo: true }),
     boots: gsap.timeline({ paused: true }).to(".boots", { y: -40, duration: 0.25, ease: "power2.out" }).to(".boots", { y: 0, duration: 0.8, ease: "bounce.out" }),
   };
   document.querySelectorAll<SVGElement>("[data-toy]").forEach((el) => el.addEventListener("click", () => toys[el.dataset.toy!].restart()));

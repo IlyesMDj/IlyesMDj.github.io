@@ -1,8 +1,8 @@
 <!doctype html>
 <meta charset="utf-8" />
 <title>Dessins en pixels du portfolio</title>
-<style>body{background:#777;display:flex;flex-wrap:wrap;gap:12px}canvas{image-rendering:pixelated;zoom:3}</style>
-<!-- Atelier : `npm run dev` puis /tools/art.html. Chaque dessin en gris est tramé en 2 couleurs ; les PNG vont dans public/art. -->
+<style>body{background:#777;display:flex;flex-wrap:wrap;gap:12px}canvas{height:208px}</style>
+<!-- Atelier : `npm run dev` puis /tools/art.html. Chaque dessin en gris est tramé en 2 couleurs, ou en 5 tons fins pour les jaquettes ; les PNG vont dans public/art. -->
 <script type="module">
 import "@fontsource/silkscreen/400.css";
 import "@fontsource/silkscreen/700.css";
@@ -14,8 +14,8 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const art = {};
 
 /** Dessine en gris, puis trame : 0 = couleur du fond, 1 = couleur du trait. */
-function make(name, w, h, back, front, draw, alpha = false) {
-  const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
+function make(name, w, h, back, front, draw, alpha = false, scale = 1) {
+  const c = Object.assign(document.createElement("canvas"), { width: w * scale, height: h * scale });
   const g = c.getContext("2d", { willReadFrequently: true });
   const k = (v) => `rgb(${v * 255},${v * 255},${v * 255})`;
   const p = {
@@ -30,12 +30,18 @@ function make(name, w, h, back, front, draw, alpha = false) {
     /** Texte étiré à la largeur voulue, comme sur une vieille affiche. */
     wide(v, s, x, y, a, b, font = "100px Impact") { g.save(); g.font = font; g.textAlign = "left"; const m = g.measureText(s); const hgt = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent; g.translate(x, y); g.scale(a / (m.actualBoundingBoxRight + m.actualBoundingBoxLeft), b / hgt); g.fillStyle = k(v); g.fillText(s, m.actualBoundingBoxLeft, m.actualBoundingBoxAscent); g.restore(); },
   };
+  g.scale(scale, scale);
   if (!alpha) p.rect(0, 0, 0, w, h);
   draw(p);
-  const im = g.getImageData(0, 0, w, h);
-  for (let i = 0; i < w * h; i++) {
-    const on = im.data[i * 4] / 255 > (BAYER[(Math.floor(i / w) % 4) * 4 + (i % w % 4)] + 0.5) / 16;
-    im.data.set([...(on ? front : back), alpha && im.data[i * 4 + 3] < 128 ? 0 : 255], i * 4);
+  const im = g.getImageData(0, 0, c.width, c.height);
+  // Du fond au trait : 2 couleurs franches, ou 5 tons voisins dont la trame reste discrète.
+  const mix = (a, b, m) => a.map((v, n) => Math.round(v + (b[n] - v) * m));
+  const tones = scale === 1 ? [back, front] : back === BLACK ? [[0, 0, 20], [0, 0, 130], BLUE, [160, 160, 255], WHITE] : [0, 0.25, 0.5, 0.75, 1].map((m) => mix(back, front, m));
+  for (let i = 0; i < c.width * c.height; i++) {
+    const x = Math.floor((i % c.width) / scale), y = Math.floor(i / c.width / scale);
+    const v = (im.data[i * 4] / 255) * (tones.length - 1), low = Math.floor(v);
+    const tone = tones[low + (v - low > (BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16 ? 1 : 0)];
+    im.data.set([...tone, alpha && im.data[i * 4 + 3] < 128 ? 0 : 255], i * 4);
   }
   g.putImageData(im, 0, 0);
   c.title = name;
@@ -43,7 +49,7 @@ function make(name, w, h, back, front, draw, alpha = false) {
   art[name] = c;
 }
 const small = "8px Silkscreen", bold = "700 8px Silkscreen", impact = (n) => `${n}px Impact`, script = (n) => `700 ${n}px "Segoe Script"`, dot = (n) => `${n}px DotGothic16`;
-const cover = (id, back, front, draw) => make(id, 80, 104, back, front, draw);
+const cover = (id, back, front, draw) => make(id, 80, 104, back, front, draw, false, 4);
 
 cover("kanda-ged", BLUE, WHITE, (p) => {
   p.wide(1, "KANDA", 5, 6, 70, 26);
@@ -103,7 +109,7 @@ cover("arboretum", BLACK, WHITE, (p) => {
 });
 cover("voronoi", BLUE, WHITE, (p) => {
   const s = [[10, 12, 0.1], [38, 8, 0.8], [68, 18, 0.35], [22, 40, 0.5], [52, 40, 0], [76, 52, 0.9], [8, 68, 0.95], [36, 66, 0.25], [62, 78, 0.55], [18, 94, 0.2], [44, 98, 1], [74, 98, 0.1]];
-  for (let y = 0; y < 104; y++) for (let x = 0; x < 80; x++) { const d = s.map(([a, b, v]) => [Math.hypot(a - x, b - y), v]).sort((a, b) => a[0] - b[0]); p.rect(d[1][0] - d[0][0] < 2 ? 1 : d[0][1] * 0.8, x, y, 1, 1); }
+  for (let y = 0; y < 104; y += 0.25) for (let x = 0; x < 80; x += 0.25) { const d = s.map(([a, b, v]) => [Math.hypot(a - x, b - y), v]).sort((a, b) => a[0] - b[0]); p.rect(d[1][0] - d[0][0] < 1.6 ? 1 : d[0][1] * 0.8, x, y, 0.25, 0.25); }
   for (const [x, y] of s) { p.rect(1, x - 3, y - 3, 6, 6); p.rect(0, x - 1, y - 1, 2, 2); }
 });
 cover("calendrier", BLACK, WHITE, (p) => {
@@ -117,6 +123,50 @@ const eye = (p, x, y, s, dir = 1) => {
 cover("anime-matcher", BLUE, WHITE, (p) => {
   p.rect(1, 0, 0, 80, 34); p.fill(1, "M0 72H80V104H0Z"); eye(p, 21, 20, 1); eye(p, 59, 20, 1, -1); eye(p, 21, 92, 1); eye(p, 59, 92, 1, -1);
   p.fill(1, "M40 70L22 53Q18 40 30 39 37 39 40 46 43 39 50 39 62 40 58 53Z"); p.line(0, 2, "M42 42L36 52 44 56 38 66");
+});
+
+/* Expériences */
+const label = (p, v, text, y = 86) => { p.rect(v, 0, y, 80, 104 - y); const a = Math.min(66, text.length * 13); p.wide(1 - v, text, 40 - a / 2, y + 5, a, 104 - y - 10); };
+cover("j4r", BLUE, WHITE, (p) => {
+  p.rect(p.down(0, 0.5), 0, 0, 80, 104);
+  for (const x of [8, 38, 68]) p.rect(0.8, x, 0, 3, 86); for (const y of [12, 40, 68]) p.rect(0.8, 0, y, 80, 3); p.line(0.7, 1, "M10 40L40 14M40 68L70 42");
+  p.fill(0, "M9 72Q7 32 40 30 73 32 71 72Z"); p.fill(p.ball(40, 58, 36, 1, 0.35), "M12 70Q11 35 40 33 69 35 68 70Z"); p.fill(1, "M34 30H46L48 58H32Z"); p.line(0.25, 1, "M34 31L32 58H48L46 31M22 42Q18 52 18 62M58 42Q62 52 62 62"); p.fill(0, "M2 66H78V79H2Z"); p.fill(1, "M4 68H76L74 76H6Z"); label(p, 1, "J4R");
+});
+cover("iso-k", WHITE, BLUE, (p) => {
+  p.rect(p.down(0.05, 0.35), 0, 0, 80, 104); p.rect(1, 8, 8, 64, 66); p.rect(0, 11, 11, 58, 60);
+  for (const x of [14, 42]) { p.rect(p.down(0.75, 0.1, 14, 68), x, 14, 24, 54); p.line(0, 2, `M${x + 3} 40L${x + 15} 20M${x + 9} 42L${x + 21} 22`); } p.rect(1, 39, 38, 2, 9); p.rect(1, 4, 74, 72, 5); p.rect(0.4, 4, 79, 72, 2);
+  p.fill(1, "M42 34H68L77 43V82H42Z"); p.fill(0, "M44 36H67L75 44V80H44Z"); p.fill(1, "M67 36L75 44H67Z"); for (const [y, w] of [[48, 25], [54, 20], [60, 25]]) p.rect(0.7, 47, y, w, 2); p.line(1, 3, "M50 70L55 75 68 65"); label(p, 1, "ISO-K");
+});
+cover("asteria", BLACK, WHITE, (p) => {
+  p.rect(p.down(0, 0.42), 0, 0, 80, 104); for (let i = 0; i < 26; i++) p.rect(1, (i * 31) % 80, (i * 17) % 60, 0.75 + (i % 2) * 0.75, 0.75 + (i % 2) * 0.75);
+  p.fill(0.5, "M40 0L45 24 66 10 52 31 78 36 52 41 66 62 45 48 40 72 35 48 14 62 28 41 2 36 28 31 14 10 35 24Z"); p.fill(1, "M40 10L44 32 66 36 44 40 40 62 36 40 14 36 36 32Z");
+  p.fill(0, "M12 44H68V82H12Z"); p.fill(p.down(1, 0.75, 46, 80), "M14 46H66V80H14Z"); p.line(0.25, 1.5, "M14 79L34 62M66 79L46 62"); p.fill(1, "M14 46H66L40 68Z"); p.line(0.25, 1.5, "M14 47L40 68 66 47"); p.disc(0.5, 40, 63, 6); p.fill(1, "M40 58.500L41.500 62 45 63 41.500 64 40 67.500 38.500 64 35 63 38.500 62Z"); label(p, 1, "ASTERIA");
+});
+cover("level-up", BLUE, WHITE, (p) => {
+  p.rect(p.down(0.1, 0.45), 0, 0, 80, 104); p.rect(0, 8, 14, 68, 64); p.rect(1, 5, 10, 68, 64); p.rect(0.3, 7, 12, 64, 8); for (const x of [10, 15, 20]) p.disc(1, x, 16, 1.6); p.rect(1, 26, 14, 42, 4);
+  for (let i = 0; i < 4; i++) p.rect(0.65 - i * 0.18, 11 + i * 12, 62 - i * 8, 11, 9 + i * 8); p.line(0, 4, "M14 54L30 42 42 46 60 28"); p.fill(0, "M50 24H65V39Z"); label(p, 1, "LEVEL UP");
+});
+cover("monod", WHITE, BLUE, (p) => {
+  p.rect(p.down(0, 0.4), 0, 0, 80, 104); p.fill(1, "M10 10H70Q73 10 73 13V57Q73 60 70 60H10Q7 60 7 57V13Q7 10 10 10Z"); p.rect(p.down(0.05, 0.4, 14, 55), 11, 14, 58, 41); p.fill(1, "M34 60H46L49 70H31Z"); p.rect(1, 20, 70, 40, 5);
+  p.fill(1, "M50 19A12 12 0 0 0 41 34L23 48A4 4 0 0 0 29 53L46 40A12 12 0 0 0 61 28L54 33 48 30 48 24 55 20Z"); p.rect(1, 58, 64, 20, 15); p.rect(0.1, 60, 66, 16, 4); p.rect(0, 61, 73, 14, 8); label(p, 1, "SUPPORT");
+});
+/* Formation */
+cover("supinfo", BLUE, WHITE, (p) => {
+  p.rect(p.down(0, 0.4), 0, 0, 80, 104); for (const [x, y, r] of [[24, 34, 13], [42, 26, 18], [60, 36, 12]]) p.disc(p.ball(x, y, r * 1.6, 1, 0.55), x, y, r); p.rect(0.9, 22, 34, 40, 14);
+  p.line(1, 1.5, "M28 50V58M40 50V56M52 50V58"); p.fill(0, "M25 52H55V86H25Z"); p.fill(1, "M29 54H51Q53 54 53 56V86H27V56Q27 54 29 54Z"); p.rect(p.down(0.2, 0.6, 60, 86), 30, 60, 20, 26); p.rect(0, 37, 56, 6, 1.5); for (let i = 0; i < 6; i++) p.rect(1, 32.5 + (i % 3) * 5.5, 63 + Math.floor(i / 3) * 6, 4, 4); label(p, 1, "MASTER");
+});
+cover("but", BLACK, WHITE, (p) => {
+  p.disc(p.down(0.7, 0.2, 6, 70), 40, 40, 33); p.fill(0, "M20 38H60V60Q40 72 20 60Z"); p.fill(p.down(0.65, 0.35, 40, 66), "M22 40H58V59Q40 69 22 59Z"); p.fill(0, "M40 14L80 33 40 52 0 33Z"); p.fill(1, "M40 17L74 33 40 49 6 33Z"); p.line(0.45, 1, "M40 33L68 37"); p.line(1, 2, "M68 36V60"); p.fill(1, "M65 58H71L73 74H63Z"); p.disc(0.5, 40, 33, 2.5); label(p, 1, "BUT 2-3");
+});
+cover("bts", WHITE, BLUE, (p) => {
+  p.rect(p.down(0.05, 0.4), 0, 0, 80, 104); p.fill(1, "M10 8H62L72 18V78H10Z"); p.rect(0.2, 24, 8, 32, 20); p.rect(1, 43, 11, 7, 14); p.rect(0, 18, 38, 46, 36); p.line(1, 4, "M34 46L25 55 34 64M48 46L57 55 48 64M44 43L38 67"); label(p, 1, "BTS SIO");
+});
+cover("but-1", BLUE, WHITE, (p) => {
+  p.rect(p.down(0.05, 0.45), 0, 0, 80, 104); p.fill(1, "M8 10H72V66H8Z"); p.rect(0, 11, 13, 58, 50); p.text(1, "#include", 15, 24, small, "left"); p.text(1, "main() {", 15, 35, small, "left"); p.text(0.8, " hello", 15, 46, small, "left"); p.text(1, "}", 15, 57, small, "left"); p.rect(1, 22, 52, 5, 6); p.fill(1, "M2 70H78L74 80H6Z"); p.rect(0.4, 30, 72, 20, 4); label(p, 1, "BUT 1");
+});
+cover("bac", BLACK, WHITE, (p) => {
+  p.rect(p.down(0, 0.4), 0, 0, 80, 104); for (let i = 0; i < 5; i++) p.rect(0.45, 5 + i * 15, 66 - i * 10, 10, 20 + i * 10);
+  p.fill(0, "M20 0H60L48 36H32Z"); p.fill(0.5, "M22 0H36L46 34H34Z"); p.fill(1, "M58 0H44L34 34H46Z"); p.disc(0, 40, 52, 25); p.disc(1, 40, 52, 23); p.disc(p.ball(40, 52, 20, 0.95, 0.5), 40, 52, 19); p.fill(0, "M40 38L44 48 55 48 46 55 50 66 40 59 30 66 34 55 25 48 36 48Z"); label(p, 1, "BAC 2021");
 });
 
 /* Affiches de la chambre */

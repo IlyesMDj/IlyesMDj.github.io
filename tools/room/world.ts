@@ -1,3 +1,4 @@
+import { floor, garland, shelfTop, snow } from "./alive";
 import { gear, wall } from "./objects";
 
 // Décor de l'écran 1. Repère : 1200 x 1357, prolongé de chaque côté pour les écrans larges.
@@ -71,6 +72,7 @@ const nightWindow = `<g data-depth="0.35">
   <g fill="none" stroke="#2a28e6" stroke-width="6" transform="translate(266 122) scale(.72)"><path d="M1062 432 L1092 268 L1122 432M1282 432 L1312 268 L1342 432M1084 268 H1320"/>
   <g class="swing"><path stroke-width="2.5" d="M1150 268V386M1186 268V386"/><path stroke-width="7" d="M1144 388H1192"/></g>
   <g class="swing late"><path stroke-width="2.5" d="M1222 268V386M1258 268V386"/><path stroke-width="7" d="M1216 388H1264"/></g></g>
+  ${snow}
   <path fill="#7a78ff" d="M1131-600h29V207h-29zM1021 98h238v18H1021zM1021 207h238v30H1021z"/></g>`;
 
 const monitor = `<g data-depth="0.12"><path fill="#0000aa" stroke="#00001e" stroke-width="2" d="M297 645H919L939 678H281Z"/>
@@ -146,16 +148,20 @@ export const world = `<svg id="stage" viewBox="90 40 1020 1110" preserveAspectRa
     <pattern id="dotsDark" width="8" height="8" patternUnits="userSpaceOnUse"><path fill="#00001e" d="M0 0h4v4H0zM4 4h4v4H4z"/></pattern>
     <pattern id="dotsLight" width="8" height="8" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0zM4 4h4v4H4z"/></pattern>
     <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#00f" fill-opacity=".05" d="M0 0h4v1.5H0z"/></pattern>
-    <pattern id="wall" x="56" width="64" height="8" patternUnits="userSpaceOnUse"><path fill="#00f" d="M0 0h4v4H0z"/></pattern>
+    <pattern id="wall" x="56" width="64" height="8" patternUnits="userSpaceOnUse"><path fill="#e2e1ff" d="M0 0h32v8H0z"/><path fill="#00f" d="M0 0h4v4H0z"/></pattern>
+    <pattern id="boards" x="56" width="64" height="8" patternUnits="userSpaceOnUse"><path fill="#00f" d="M0 0h64v8H0z"/><path fill="#8280ff" d="M4 0h4v4H4z"/><path fill="#00001e" d="M0 0h4v8H0z"/></pattern>
     <radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="609" cy="2720" r="1150" gradientTransform="matrix(1 0 0 .29 0 0)"><stop stop-color="#0000d8"/><stop offset=".55" stop-color="#000080"/><stop offset="1" stop-color="#000"/></radialGradient>
   </defs>
-  <g data-raw><rect x="-3000" y="-2000" width="7200" height="3200" fill="#fff"/><rect x="-3000" y="-2000" width="7200" height="3152" fill="url(#wall)"/></g>
+  <g data-raw><rect x="-3000" y="-2000" width="7200" height="3200" fill="#fff"/><rect x="-3000" y="-2000" width="7200" height="3152" fill="url(#wall)"/><rect x="-3000" y="832" width="7200" height="308" fill="url(#boards)"/><path fill="#00001e" d="M-3000 812H4200V836H-3000z"/><path fill="#fff" d="M-3000 816H4200V828H-3000z"/></g>
   ${poster}${wall}${nightWindow}
   <g data-raw=""><rect x="-3000" y="1152" width="7200" height="3500" fill="#000"/><rect x="-3000" y="1140" width="7200" height="12" fill="#00f"/></g>
+  ${floor}
   <path fill="#0000be" stroke="#00001e" stroke-width="4" d="M-284 1100h44v120h-44zM1500 1100h44v120h-44z"/>
   <path fill="url(#lamp)" stroke="#00001e" stroke-width="4" d="M-292 760H1580L1624 1076H-340Z"/>
   <path fill="#00f" stroke="#00001e" stroke-width="4" d="M-340 1076H1624V1104H-340Z"/><path fill="#fff" d="M-336 1076H1620V1080H-336Z"/>
+  ${garland}
   <rect x="36" y="780" width="1140" height="140" rx="70" fill="#d8d6ff" stroke="#00000c" stroke-width="6"/>
+  ${shelfTop}
   <g data-depth="-0.3"><path id="cord" data-raw="" fill="#00f" d=""/></g>
   <g id="monitor">${monitor}</g>${cup}${extras}
   <g data-depth="-0.3"><g id="keyboard"><path fill="#d8d6ff" stroke="#00001e" stroke-width="2.5" d="M147 847H1048L1127 976H70Z"/>
