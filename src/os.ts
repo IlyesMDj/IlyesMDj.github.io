@@ -3,21 +3,16 @@ import { events, jobs, projects, skills, studies, tr, ui, type Entry, type Pictu
 import { currentLang } from "./i18n";
 import { calm } from "./motion";
 import { programs } from "./programs";
+import { drawSkull } from "./skull";
 
 const small = matchMedia("(max-width: 760px)");
 const t = (value: T) => tr(value, currentLang());
 
 type Spec = { title: T; tone?: "blue" | "black" | "white"; width: number; body: () => string; program?: string };
 
-const icon = {
-  folder: '<path d="M1 3h5l1 2h8v9H1z"/><path class="cut" d="M2 7h12v6H2z"/>',
-  file: '<path d="M3 1h7l3 3v11H3z"/><path class="cut" d="M5 6h6v1H5zM5 8h6v1H5zM5 10h4v1H5z"/>',
-  mail: '<path d="M1 3h14v10H1z"/><path class="cut" d="M2 4h1v1h1v1h1v1h1v1h4V7h1V6h1V5h1V4h1v8H2z"/>',
-  tool: '<path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/><path class="cut" d="M3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3z"/>',
-  game: '<path d="M3 4h10v1h2v7h-3v-2H4v2H1V5h2z"/><path class="cut" d="M4 6h1v1h1v1H5v1H4V8H3V7h1zM11 6h2v2h-2z"/>',
-};
-const svg = (name: keyof typeof icon) => `<svg viewBox="0 0 16 16" aria-hidden="true">${icon[name]}</svg>`;
-const launcher = (id: string, name: T, kind: keyof typeof icon) => `<button type="button" class="launcher" data-open="${id}">${programs[id] ? `<svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">${programs[id].icon}</svg>` : svg(kind)}<span>${t(name)}</span></button>`;
+/** Icône du bureau, dessinée par tools/icons.py. */
+const shortcut = (id: string, name: T, action = `data-open="${id}"`) => `<button type="button" class="launcher" data-icon="${id}" ${action}>${face(id)}<span>${t(name)}</span></button>`;
+const face = (id: string) => `<img src="/art/icon-${id}.png" width="64" height="64" alt="">`;
 /** Chaque projet a sa jaquette, dessinée dans tools/art.html. */
 const shelf = () => `<button type="button" class="first" data-open="${projects[0].id}"><img src="/art/${projects[0].id}.png" width="160" height="208" alt=""><span><i>${t(ui.startHere)}</i><b>${t(projects[0].name)}</b><span>${t(projects[0].summary)}</span><em>${t(ui.tryIt)}</em></span></button><h3>${t(ui.otherProjects)}</h3><div class="covers">${projects.slice(1).map((e) => `<button type="button" class="cover" data-open="${e.id}"><img src="/art/${e.id}.png" width="160" height="208" alt=""><span>${t(e.name)}</span></button>`).join("")}</div>`;
 const rows = (entries: Entry[]) => `<div class="rows">${entries.map((e) => `<button type="button" data-open="${e.id}"><b>${t(e.name)}</b><span>${t(e.context)}</span></button>`).join("")}</div>`;
@@ -45,6 +40,24 @@ const entryBody = (e: Entry) => `<p class="context">${t(e.context)}</p><p class=
 
 const btn = (attribute: string, label: T) => `<button type="button" class="btn" ${attribute}>${t(label)}</button>`;
 
+const error = (text: T, buttons: string): Spec => ({ title: ui.error, tone: "black", width: 330, body: () => `<p class="alert"><i aria-hidden="true">X</i>${t(text)}</p><p class="actions center">${buttons}</p>` });
+
+/** Réglages du visiteur, gardés dans son navigateur. */
+const accents: Record<string, [T, string]> = { blue: [["Bleu", "Blue", "Azul"], "#0000ff"], red: [["Rouge", "Red", "Rojo"], "#c4002b"], green: [["Vert", "Green", "Verde"], "#00752f"], violet: [["Violet", "Purple", "Violeta"], "#7a00d6"] };
+const walls: Record<string, T> = { black: ["Noir", "Black", "Negro"], dots: ["Points", "Dots", "Puntos"], stars: ["Étoiles", "Stars", "Estrellas"], ronin: "Ronin", eyes: "つづく", foot: ["Ballon", "Football", "Balón"] };
+const desk = { accent: "blue", wall: "black", big: false, jokes: true, icons: {} as Record<string, [number, number]> };
+try {
+  const saved = JSON.parse(localStorage.getItem("desk") ?? "{}");
+  if (saved.accent in accents) desk.accent = saved.accent;
+  if (saved.wall in walls) desk.wall = saved.wall;
+  desk.big = saved.big === true;
+  desk.jokes = saved.jokes !== false;
+  for (const [id, at] of Object.entries(saved.icons ?? {})) if (Array.isArray(at) && at.length === 2 && at.every(Number.isInteger)) desk.icons[id] = at as [number, number];
+} catch {
+  // Réglages illisibles : on garde ceux d'origine.
+}
+const choice = (key: string, value: string, label: T, on: boolean, sample = "") => `<button type="button" data-set="${key}:${value}" aria-pressed="${on}">${sample}${t(label)}</button>`;
+
 const specs: Record<string, Spec> = {
   profile: {
     title: ui.profile, tone: "blue", width: 780,
@@ -63,19 +76,38 @@ const specs: Record<string, Spec> = {
   skills: { title: ui.skills, tone: "black", width: 640, body: skillsBody },
   events: { title: ui.events, tone: "blue", width: 600, body: () => rows(events) },
   game: { title: "MODO RUSH", tone: "black", width: 1060, body: () => `<p class="alert"><i aria-hidden="true">!</i><span>${t(ui.gameWarning)}</span></p><p class="actions center">${btn("data-play", ui.gameStart)}${btn("data-close", ui.cancel)}</p>` },
+  custom: {
+    title: ui.custom, tone: "black", width: 620,
+    body: () => `<h3>${t(ui.colour)}</h3><div class="palette">${Object.entries(accents).map(([id, [name, hex]]) => choice("accent", id, name, desk.accent === id, `<i class="swatch" style="background:${hex}"></i>`)).join("")}</div>
+      <h3>${t(ui.wall)}</h3><div class="palette">${Object.entries(walls).map(([id, name]) => choice("wall", id, name, desk.wall === id, `<i class="swatch" data-wall="${id}"></i>`)).join("")}</div>
+      <h3>${t(ui.size)}</h3><div class="palette">${choice("big", "", ui.normal, !desk.big)}${choice("big", "1", ui.large, desk.big)}</div>
+      <h3>${t(ui.jokes)}</h3><div class="palette">${choice("jokes", "1", ui.yes, desk.jokes)}${choice("jokes", "", ui.no, !desk.jokes)}</div>
+      <p>${t(ui.deskHint)}</p><p class="actions">${btn("data-tidy", ui.tidy)}${btn("data-wipe", ui.wipe)}</p>`,
+  },
+  virus: { title: ui.virus, tone: "blue", width: 230, body: () => `<canvas class="skull" aria-hidden="true"></canvas><p class="center">${t(ui.virusText)}</p><p class="actions center">${btn('data-open="contact"', ui.recruit)}</p>` },
+  coffee: { ...error(ui.coffee, ""), body: () => `<p class="alert"><i aria-hidden="true">X</i>${t(ui.coffee)}</p><p class="actions center">${btn("data-spawn", ui.retry)}${btn("data-close", ui.cancel)}</p>` },
+  missing: { title: ui.error, tone: "white", width: 360, body: () => `<p class="alert"><i aria-hidden="true">X</i>${t(ui.missing)}</p><p class="actions center">${btn('data-open="contact"', ui.fix)}</p>` },
+  match: { title: ui.match, tone: "blue", width: 300, body: () => `<p class="alert">${t(ui.matchText)}</p><p class="actions center">${btn("data-close", ui.both)}</p>` },
+  loading: { title: "MUSCU.EXE", tone: "blue", width: 300, body: () => `<p>${t(ui.loading)}</p><div class="progress" aria-hidden="true">${"<i></i>".repeat(14)}</div>` },
 };
 for (const e of [...projects, ...jobs, ...events]) specs[e.id] = { title: e.name, tone: "blue", width: 580, body: () => entryBody(e) };
 // Les projets qui ont leur programme s'ouvrent dessus ; la fiche passe dans un onglet.
 for (const [id, { width, tone }] of Object.entries(programs)) Object.assign(specs[id], { program: id, width, tone });
 
+/** Pop-up pour rire : deux à la fois, sur le côté ; en fermer un amène le suivant. */
+const jokes = ["virus", "coffee", "match", "loading", "missing"];
+
 /** L'ordre de lecture : chaque fenêtre propose la suivante, et une fiche ramène à sa liste. */
 const steps = ["profile", "projects", "jobs", "skills", "events", "studies", "contact"];
-const links: Record<string, { back?: string; next?: string }> = { game: { back: "modo-rush" } };
+const links: Record<string, { back?: string; next?: string }> = { custom: {}, game: { back: "modo-rush" } };
 steps.forEach((id, i) => (links[id] = { next: steps[i + 1] }));
 for (const [back, list] of [["projects", projects], ["jobs", jobs], ["events", events]] as const) list.forEach((e, i) => (links[e.id] = { back, next: list[i + 1]?.id }));
 
+/** Case de la grille d'icônes. */
+const CELL = { w: 104, h: 92 };
+
 export function createOs(root: HTMLElement) {
-  root.innerHTML = `<canvas class="doodle" aria-hidden="true"></canvas><div class="icons"></div><div class="mascot" aria-hidden="true"><svg viewBox="0 0 120 120" shape-rendering="geometricPrecision"><circle cx="60" cy="60" r="52" fill="#000" stroke="#fff" stroke-width="5"/><ellipse class="eye" cx="44" cy="44" rx="7" ry="15" fill="#fff"/><ellipse class="eye" cx="74" cy="44" rx="7" ry="15" fill="#fff"/><path d="M26 66Q60 118 96 62" fill="none" stroke="#fff" stroke-width="6"/><path d="M3 3H117V117H3Z" fill="none" stroke="#fff" stroke-width="1.5"/><path fill="#fff" d="M-2-2h10v10H-2zM112-2h10v10h-10zM-2 112h10v10H-2zM112 112h10v10h-10zM55-2h10v10H55zM55 112h10v10H55z"/></svg></div>`;
+  root.innerHTML = `<svg width="0" height="0" aria-hidden="true"><filter id="tint" color-interpolation-filters="sRGB"><feColorMatrix/></filter></svg><canvas class="doodle" aria-hidden="true"></canvas><div class="icons"></div>`;
   const icons = root.querySelector<HTMLElement>(".icons")!;
   const windows = new Map<HTMLElement, { id: string; spec: Spec; stop?: (() => void) | void; about?: boolean }>();
   const main = new Map<string, HTMLElement>();
@@ -103,15 +135,16 @@ export function createOs(root: HTMLElement) {
       fresh.classList.add("app", spec.program);
       info.stop = programs[spec.program].run(fresh, { t, open });
     } else fresh.innerHTML = spec.body();
-    const { back, next } = links[info.id];
+    const { back, next } = links[info.id] ?? {};
     el.querySelector(".steps")!.innerHTML = `${back ? btn(`data-open="${back}"`, specs[back].title).replace("btn", "btn back") : ""}${next ? `<button type="button" class="btn next" data-open="${next}"><span>${t(ui.next)}</span> ${t(specs[next].title)}</button>` : ""}`;
     document.dispatchEvent(new CustomEvent("translate", { detail: el }));
+    paint();
   }
 
-  function build(id: string) {
+  function build(id: string, joke = false) {
     const spec = specs[id];
     const el = document.createElement("section");
-    el.className = `win ${spec.tone}`;
+    el.className = `win ${spec.tone}${joke ? " joke" : ""}`;
     el.style.width = `${spec.width}px`;
     el.tabIndex = -1;
     const label = `win-${z}-${id}`;
@@ -138,11 +171,12 @@ export function createOs(root: HTMLElement) {
     if (!specs[id]) return;
     let el = main.get(id);
     if (!el) {
-      for (const old of windows.keys()) remove(old);
+      for (const old of main.values()) remove(old);
       el = build(id);
       main.set(id, el);
-      const free = icons.offsetLeft + icons.offsetWidth;
-      place(el, free + (root.clientWidth - free - el.offsetWidth) / 2, 12);
+      // Entre les icônes et les pop-up.
+      const spare = root.clientWidth - el.offsetWidth;
+      place(el, Math.max(2 * CELL.w + 20, Math.min(spare / 2, spare - 350)), 12);
       pop(el);
     }
     el.style.zIndex = String(++z);
@@ -153,26 +187,43 @@ export function createOs(root: HTMLElement) {
 
   function remove(el: HTMLElement) {
     windows.get(el)?.stop?.();
-    main.delete(windows.get(el)!.id);
+    if (main.get(windows.get(el)!.id) === el) main.delete(windows.get(el)!.id);
     windows.delete(el);
     el.remove();
   }
 
+  let told = 0;
+  function joke(bottom: boolean) {
+    if (!desk.jokes || small.matches || told >= jokes.length) return;
+    const el = build(jokes[told++], true);
+    el.dataset.slot = bottom ? "1" : "";
+    el.style.zIndex = "5"; // Sous la fenêtre qu'on lit.
+    place(el, root.clientWidth, bottom ? root.clientHeight : 12);
+    pop(el);
+  }
+  const startJokes = () => [false, true].forEach(joke);
+
   /** Fermer une fiche ramène à sa liste. */
   function close(el: HTMLElement) {
+    if (el.matches(".joke")) {
+      const { slot } = el.dataset;
+      remove(el);
+      if (slot !== undefined) gsap.delayedCall(5, joke, [slot === "1"]);
+      return;
+    }
     const { back } = links[windows.get(el)!.id];
     if (back) return open(back);
     remove(el);
     history.replaceState(null, "", "#os");
     mark();
-    icons.querySelector<HTMLElement>("button")!.focus({ preventScroll: true });
+    icons.querySelector<HTMLElement>("[data-icon]")!.focus({ preventScroll: true });
   }
 
   /** Allume dans la palette l'étape où l'on se trouve. */
   function mark() {
     let id = [...main.keys()][0];
     while (links[id]?.back) id = links[id].back!;
-    icons.querySelectorAll<HTMLElement>("[data-open]").forEach((b) => b.toggleAttribute("data-on", b.dataset.open === id));
+    icons.querySelectorAll<HTMLElement>("[data-icon]").forEach((b) => b.toggleAttribute("data-on", b.dataset.icon === id));
   }
 
   root.addEventListener("click", (e) => {
@@ -201,6 +252,32 @@ export function createOs(root: HTMLElement) {
     }
     if (opener) open(opener.dataset.open!);
     else if (win && target.closest("[data-close]")) close(win);
+    else if (target.closest("[data-spawn], [data-dino]") && windows.size < 12) {
+      const copy = build(target.closest("[data-dino]") ? gsap.utils.random(jokes) : "coffee", true);
+      place(copy, Math.random() * root.clientWidth * 0.8, Math.random() * root.clientHeight * 0.8);
+      pop(copy);
+    }
+    const set = target.closest<HTMLElement>("[data-set]")?.dataset.set;
+    if (set) {
+      const [key, value] = set.split(":");
+      if (key === "accent" || key === "wall") desk[key] = value;
+      if (key === "big") desk.big = value === "1";
+      if (key === "jokes" && desk.jokes !== (value === "1")) {
+        desk.jokes = value === "1";
+        told = 0;
+        for (const el of [...windows.keys()]) if (el.matches(".joke")) remove(el);
+        startJokes();
+      }
+      dress();
+      save();
+      fill(win!);
+      root.querySelector<HTMLElement>(`[data-set="${set}"]`)!.focus();
+    }
+    if (target.closest("[data-tidy]")) {
+      desk.icons = {};
+      save();
+      arrange();
+    }
   });
   root.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -218,10 +295,10 @@ export function createOs(root: HTMLElement) {
   // Déplacement par la barre de titre.
   root.addEventListener("pointerdown", (e) => {
     const target = e.target as HTMLElement;
-    const el = target.closest<HTMLElement>(".win, .mascot");
+    const el = target.closest<HTMLElement>(".win");
     if (!el) return;
-    if (el.matches(".win")) el.style.zIndex = String(++z);
-    if (small.matches || target.closest("button") || !target.closest("header, .mascot")) return;
+    el.style.zIndex = String(++z);
+    if (small.matches || target.closest("button") || !target.closest("header")) return;
     e.preventDefault();
     const start = { px: e.clientX, py: e.clientY, x: Number(gsap.getProperty(el, "x")), y: Number(gsap.getProperty(el, "y")) };
     el.setPointerCapture(e.pointerId);
@@ -268,10 +345,28 @@ export function createOs(root: HTMLElement) {
   sheet.addEventListener("lostpointercapture", () => (last = null));
   root.addEventListener("click", (e) => (e.target as Element).closest("[data-wipe]") && pen.clearRect(0, 0, sheet.width, sheet.height));
 
+  let light = { x: -0.5, y: -0.6 };
+  let jaw = 0;
+  const paint = () => root.querySelectorAll<HTMLCanvasElement>(".skull").forEach((c) => drawSkull(c, light.x, light.y, jaw));
+  let pending = false;
+  root.addEventListener("pointermove", (e) => {
+    const c = root.querySelector(".skull");
+    if (!c || pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      const r = c.getBoundingClientRect();
+      light = { x: gsap.utils.clamp(-1, 1, (e.clientX - r.left - r.width / 2) / 420), y: gsap.utils.clamp(-1, 1, (e.clientY - r.top - r.height / 2) / 420) };
+      jaw = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 190 ? 7 : 0;
+      paint();
+      pending = false;
+    });
+  });
+
   function renderIcons() {
-    const kinds = { profile: "file", projects: "folder", jobs: "folder", skills: "tool", events: "folder", studies: "file", contact: "mail" } as const;
-    icons.innerHTML = `<p class="cap">${t(ui.tools2)}</p>` + steps.map((id) => launcher(id, specs[id].title, kinds[id as keyof typeof kinds])).join("") +
-      `<a class="launcher" href="/CV_Ilyes_MEDJDOUB.pdf" target="_blank" rel="noopener">${svg("file")}<span>${t(ui.cv)}</span></a><p class="pencil">${t(ui.draw)}<button type="button" data-wipe>${t(ui.wipe)}</button></p>`;
+    icons.innerHTML = steps.map((id) => shortcut(id, specs[id].title)).join("") +
+      `<a class="launcher" data-icon="cv" href="/CV_Ilyes_MEDJDOUB.pdf" target="_blank" rel="noopener">${face("cv")}<span>${t(ui.cv)}</span></a>` +
+      shortcut("custom", ui.custom) + shortcut("game", "MODO RUSH", 'data-open="modo-rush"') + shortcut("music", "TRACKSTAR", 'data-open="trackstar"') + shortcut("dino", "DINO.EXE", "data-dino");
+    arrange();
     mark();
   }
   renderIcons();
@@ -281,11 +376,87 @@ export function createOs(root: HTMLElement) {
   });
   addEventListener("resize", () => windows.forEach((_, el) => place(el, Number(gsap.getProperty(el, "x")), Number(gsap.getProperty(el, "y")))));
 
+  const save = () => localStorage.setItem("desk", JSON.stringify(desk));
+  /** Couleur, fond et taille du texte. Les images bleues passent par le filtre #tint. */
+  function dress() {
+    const hex = accents[desk.accent][1];
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    root.querySelector("#tint feColorMatrix")!.setAttribute("values", [r, g, b].map((c) => `${1 - c} 0 ${c} 0 0`).join(" ") + " 0 0 0 1 0");
+    document.body.style.setProperty("--accent", hex);
+    root.dataset.wall = desk.wall;
+    root.toggleAttribute("data-tinted", desk.accent !== "blue");
+    root.toggleAttribute("data-big", desk.big);
+  }
+  dress();
+
+  /** Pose chaque icône sur sa case ; une case prise ou hors de l'écran renvoie à la première libre. */
+  function arrange() {
+    const rows = Math.max(1, Math.floor((root.clientHeight - 12) / CELL.h));
+    const cols = Math.max(1, Math.floor((root.clientWidth - 12) / CELL.w));
+    const taken = new Set<string>();
+    const all = [...icons.querySelectorAll<HTMLElement>("[data-icon]")];
+    const put = (el: HTMLElement, x: number, y: number) => {
+      taken.add(`${x},${y}`);
+      el.style.translate = `${8 + x * CELL.w}px ${8 + y * CELL.h}px`;
+      el.dataset.at = `${x},${y}`;
+    };
+    const lost = all.filter((el) => {
+      const [x, y] = desk.icons[el.dataset.icon!] ?? [-1, -1];
+      if (x < 0 || y < 0 || x >= cols || y >= rows || taken.has(`${x},${y}`)) return true;
+      put(el, x, y);
+      return false;
+    });
+    let n = 0;
+    for (const el of lost) {
+      while (taken.has(`${Math.floor(n / rows)},${n % rows}`)) n++;
+      put(el, Math.floor(n / rows), n % rows);
+    }
+  }
+
+  // Les icônes se déplacent à la souris et s'accrochent à une grille.
+  let dragged = false;
+  icons.addEventListener("dragstart", (e) => e.preventDefault());
+  icons.addEventListener("click", (e) => {
+    if (!dragged) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+  icons.addEventListener("pointerdown", (e) => {
+    const el = (e.target as Element).closest<HTMLElement>("[data-icon]");
+    dragged = false;
+    if (!el || small.matches || e.button !== 0) return;
+    const [x, y] = el.dataset.at!.split(",").map(Number);
+    const move = (m: PointerEvent) => {
+      const [dx, dy] = [m.clientX - e.clientX, m.clientY - e.clientY];
+      if (!dragged && Math.hypot(dx, dy) < 6) return;
+      dragged = true;
+      el.setPointerCapture(e.pointerId);
+      el.style.translate = `${8 + x * CELL.w + dx}px ${8 + y * CELL.h + dy}px`;
+    };
+    const stop = (m: PointerEvent) => {
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", stop);
+      removeEventListener("pointercancel", stop);
+      if (!dragged) return;
+      setTimeout(() => (dragged = false)); // Après le clic que le navigateur envoie au relâchement.
+      const to: [number, number] = [x + Math.round((m.clientX - e.clientX) / CELL.w), y + Math.round((m.clientY - e.clientY) / CELL.h)];
+      for (const other of icons.querySelectorAll<HTMLElement>("[data-icon]")) desk.icons[other.dataset.icon!] = other === el ? to : other.dataset.at === to.join() ? [x, y] : (other.dataset.at!.split(",").map(Number) as [number, number]);
+      arrange();
+      save();
+    };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", stop);
+    addEventListener("pointercancel", stop);
+  });
+  addEventListener("resize", arrange);
+
   let started = false;
   return {
     has: (id: string) => id in specs,
     open,
     start(target = "") {
+      arrange();
+      if (!started) startJokes();
       if (!started || target) gsap.delayedCall(calm || started ? 0 : 0.55, () => open(target || "profile"));
       started = true;
     },

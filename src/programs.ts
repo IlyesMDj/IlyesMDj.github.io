@@ -5,7 +5,7 @@ import { pixels } from "./room";
 
 export type Context = { t: (value: T) => string; open: (id: string) => void };
 /** Remplit la fenêtre et renvoie de quoi arrêter ce qui tourne. */
-type Program = { width: number; tone: "blue" | "black" | "white"; icon: string; run: (host: HTMLElement, c: Context) => (() => void) | void };
+type Program = { width: number; tone: "blue" | "black" | "white"; run: (host: HTMLElement, c: Context) => (() => void) | void };
 
 const $ = <E extends Element = HTMLElement>(root: ParentNode, s: string) => root.querySelector<E>(s)!;
 const escape = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -800,18 +800,18 @@ const matcher: Program["run"] = (host, { t }) => {
 };
 
 export const programs: Record<string, Program> = {
-  "kanda-ged": { width: 600, tone: "blue", run: kanda, icon: '<path d="M1 1h14v14H1z"/><path class="cut" d="M2 2h12v3H2zM2 6h12v3H2zM2 10h12v4H2z"/><path d="M6 3h4v1H6zM6 7h4v1H6zM6 12h4v1H6z"/>' },
-  "assistant-rh": { width: 700, tone: "white", run: assistant, icon: '<path d="M2 1h12v14H2z"/><path class="cut" d="M3 2h10v12H3z"/><path d="M5 4h3v3H5zM9 4h3v1H9zM4 8h8v2H4zM4 11h5v2H4z"/>' },
-  trackstar: { width: 560, tone: "white", run: trackstar, icon: '<path d="M5 1h9v10h-1v1h-3v-1H9V9h1V8h2V4H7v9H6v1H3v-1H2v-2h1v-1h2z"/>' },
-  "ferrum-term": { width: 640, tone: "black", run: terminal, icon: '<path d="M0 2h16v12H0z"/><path class="cut" d="M1 4h14v9H1z"/><path d="M3 6h1v1h1v1h1v1H5v1H4v1H3v-1h1V9h1V8H4V7H3zM7 10h5v1H7z"/>' },
-  "alternance-radar": { width: 700, tone: "black", run: radar, icon: '<path d="M5 0h6v1h2v2h2v2h1v6h-1v2h-2v2h-2v1H5v-1H3v-2H1v-2H0V5h1V3h2V1h2z"/><path class="cut" d="M5 1h6v1h2v2h1v1h1v6h-1v1h-1v2h-2v1H5v-1H3v-2H2v-1H1V5h1V4h1V2h2z"/><path d="M7 7h2v2H7zM9 5h1v2H9zM10 4h1v1h-1zM11 3h1v1h-1zM4 9h2v2H4z"/>' },
-  netbouquet: { width: 720, tone: "white", run: bouquet, icon: `<g transform="translate(2.500 1)"><path d="${pixels(flower, 1.7)}"/></g>` },
-  voronoi: { width: 660, tone: "blue", run: voronoi, icon: '<path d="M0 0h16v16H0z"/><path class="cut" d="M1 1h6v5H6v1H1zM8 1h7v8h-2V8h-2V7H9V6H8zM1 8h5v1h1v2H6v4H1zM8 8h2v1h2v1h3v5H7v-4h1z"/>' },
-  chantiers: { width: 600, tone: "black", run: sites, icon: '<path d="M1 0h2v16H1zM13 0h2v16h-2zM0 4h16v2H0zM0 11h16v2H0zM4 6h1v1H4zM5 7h2v1H5zM7 8h2v1H7zM9 9h2v1H9zM11 10h1v1h-1z"/>' },
-  "arxiv-llm-insights": { width: 680, tone: "black", run: arxiv, icon: '<path d="M2 0h9l3 3v13H2z"/><path class="cut" d="M3 1h7v3h3v11H3z"/><path d="M5 6h6v1H5zM5 8h6v2H5zM5 11h4v1H5z"/>' },
-  "bot-instagram": { width: 660, tone: "white", run: instagram, icon: '<path d="M4 0h8v16H4z"/><path class="cut" d="M5 2h6v11H5z"/><path d="M6 5h1V4h1v1h1V4h1v1h1v2h-1v1H9v1H8V8H7V7H6z"/>' },
-  "poc-wpf": { width: 660, tone: "blue", run: wpf, icon: '<path d="M1 1h14v14H1z"/><path class="cut" d="M3 3h4v10H3zM9 3h4v10H9z"/><path d="M6 7h1v2H6z"/>' },
-  arboretum: { width: 620, tone: "white", run: arboretum, icon: `<g transform="translate(1 1)"><path d="${pixels(species[0][1], 2)}"/></g>` },
-  calendrier: { width: 700, tone: "black", run: advent, icon: '<path d="M1 2h14v13H1z"/><path class="cut" d="M2 5h3v3H2zM6 5h4v3H6zM11 5h3v3h-3zM2 9h3v5H2zM6 9h4v5H6z"/><path d="M3 0h2v3H3zM11 0h2v3h-2z"/>' },
-  "anime-matcher": { width: 700, tone: "blue", run: matcher, icon: '<path d="M2 2h4v1h1v1h2V3h1V2h4v1h1v5h-1v1h-1v1h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4v-1H3V9H2V8H1V3h1z"/>' },
+  "kanda-ged": { width: 600, tone: "blue", run: kanda },
+  "assistant-rh": { width: 700, tone: "white", run: assistant },
+  trackstar: { width: 560, tone: "white", run: trackstar },
+  "ferrum-term": { width: 640, tone: "black", run: terminal },
+  "alternance-radar": { width: 700, tone: "black", run: radar },
+  netbouquet: { width: 720, tone: "white", run: bouquet },
+  voronoi: { width: 660, tone: "blue", run: voronoi },
+  chantiers: { width: 600, tone: "black", run: sites },
+  "arxiv-llm-insights": { width: 680, tone: "black", run: arxiv },
+  "bot-instagram": { width: 660, tone: "white", run: instagram },
+  "poc-wpf": { width: 660, tone: "blue", run: wpf },
+  arboretum: { width: 620, tone: "white", run: arboretum },
+  calendrier: { width: 700, tone: "black", run: advent },
+  "anime-matcher": { width: 700, tone: "blue", run: matcher },
 };

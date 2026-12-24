@@ -23,7 +23,8 @@ npm run dev
 |---|---|
 | `src/content.ts` | projets, expériences, événements, compétences, formation |
 | `src/i18n.ts` | textes du bureau et de la barre |
-| `src/os.ts` | fenêtres |
+| `src/os.ts` | bureau : icônes, fenêtres, réglages, pop-up |
+| `tools/icons.py` | icônes du bureau |
 | `tools/room/`, puis `/tools/room.html` | dessin de la chambre, converti en gros pixels dans `src/room.svg` |
 | `tools/art.html` | atelier des jaquettes et affiches, exportées dans `public/art` |
 | `src/programs.ts` | un petit programme par projet (MODO RUSH se joue dans sa fenêtre) |
