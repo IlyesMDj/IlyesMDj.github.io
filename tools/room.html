@@ -1,0 +1,130 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Chambre en gros pixels</title>
+<!-- `npm run dev` puis /tools/room.html : convertit tools/room en src/room.svg. -->
+<div id="src"></div>
+<script type="module">
+import { world } from "./room/world.ts";
+const PX = 4, X0 = -1000, Y0 = -160, W = 810, H = 450;
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const NS = "http://www.w3.org/2000/svg";
+document.querySelector("#src").innerHTML = world;
+const stage = document.querySelector("#stage");
+const defs = new XMLSerializer().serializeToString(stage.querySelector("defs"));
+const root = stage.getScreenCTM().inverse();
+const big = Object.assign(document.createElement("canvas"), { width: W * PX, height: H * PX }).getContext("2d", { willReadFrequently: true });
+
+const INHERITED = ["fill", "stroke", "stroke-width", "stroke-linejoin", "stroke-dasharray", "opacity", "fill-opacity"];
+const matrix = (el) => { if (!el.getScreenCTM) return [1, 0, 0, 1, 0, 0]; const m = root.multiply(el.getScreenCTM()); return [m.a, m.b, m.c, m.d, m.e, m.f].map((n) => +n.toFixed(3)); };
+
+/** Dessine des éléments seuls et lit chaque bloc de 4x4 : couleur dominante (le contour gagne) et opacité. */
+async function read(nodes, override = {}) {
+  let body = "";
+  for (const el of nodes) {
+    const copy = el.cloneNode(true);
+    for (const name of INHERITED) {
+      const from = el.closest(`[${name}]`);
+      if (from && from !== el && from !== stage && !(name === "opacity")) copy.setAttribute(name, from.getAttribute(name));
+    }
+    for (const [k, v] of Object.entries(override)) copy.setAttribute(k, v);
+    copy.removeAttribute("transform");
+    body += `<g transform="matrix(${matrix(el)})">${new XMLSerializer().serializeToString(copy)}</g>`;
+  }
+  const img = new Image();
+  img.src = URL.createObjectURL(new Blob([`<svg xmlns="${NS}" width="${W * PX}" height="${H * PX}" viewBox="${X0} ${Y0} ${W * PX} ${H * PX}">${defs}${body}</svg>`], { type: "image/svg+xml" }));
+  await img.decode();
+  big.clearRect(0, 0, W * PX, H * PX);
+  big.drawImage(img, 0, 0);
+  // Seule la zone occupée est lue, avec une marge pour le flou et les contours.
+  const clamp = (v, max) => Math.min(max, Math.max(0, v));
+  const corners = nodes.flatMap((el) => { const b = el.getBBox(), m = root.multiply(el.getScreenCTM()); return [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]); });
+  const edge = (k, pick, pad, from, max) => clamp(Math.floor((pick(...corners.map((c) => c[k])) + pad - from) / PX), max);
+  const x0 = edge(0, Math.min, -40, X0, W), x1 = edge(0, Math.max, 44, X0, W), y0 = edge(1, Math.min, -40, Y0, H), y1 = edge(1, Math.max, 44, Y0, H);
+  if (x1 <= x0 || y1 <= y0) return { cells: [], box: [0, 0, 0, 0] };
+  const rw = (x1 - x0) * PX;
+  const d = big.getImageData(x0 * PX, y0 * PX, rw, (y1 - y0) * PX).data;
+  const cells = [];
+  let box = [W, H, 0, 0];
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
+      let sum = 0, top = 0;
+      const votes = new Map();
+      for (let j = 0; j < PX; j++)
+        for (let i = 0; i < PX; i++) {
+          const o = (((y - y0) * PX + j) * rw + (x - x0) * PX + i) * 4;
+          const a = d[o + 3] / 255;
+          if (!a) continue;
+          sum += a; top = Math.max(top, a);
+          // 0 = noir, 1 = bleu, 2 = blanc
+          const tone = Math.round((d[o] > 8 ? 1 + d[o] / 255 : d[o + 2] / 255) * 20) / 20;
+          votes.set(tone, (votes.get(tone) ?? 0) + a * (tone < 0.2 ? 2 : 1));
+        }
+      const alpha = sum / (PX * PX), level = (BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
+      if (!(top > 0.95 ? alpha >= 0.44 : alpha > level)) continue;
+      cells.push([x, y, [...votes].sort((a, b) => b[1] - a[1])[0][0]]);
+      box = [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x + 1), Math.max(box[3], y + 1)];
+    }
+  return { cells, box };
+}
+
+async function toImage(nodes) {
+  const { cells, box } = await read(nodes);
+  if (!cells.length) return "";
+  const [bx, by] = box, w = box[2] - bx, h = box[3] - by;
+  const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
+  const g = c.getContext("2d"), im = g.createImageData(w, h);
+  for (const [x, y, tone] of cells) {
+    // Lumière en haut à gauche, ombre en bas à droite ; contours, blanc pur et grands aplats gardés tels quels.
+    const lit = tone < 0.2 || tone === 2 || w > 400 ? tone : tone + (0.42 - ((x - bx) / w + (y - by) / h) / 2) * 0.5;
+    const v = Math.min(2, Math.max(0, lit)), level = (BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
+    const step = Math.floor(v) + (v % 1 > level ? 1 : 0);
+    im.data.set(step >= 2 ? [255, 255, 255, 255] : step ? [0, 0, 255, 255] : [0, 0, 0, 255], ((y - by) * w + x - bx) * 4);
+  }
+  g.putImageData(im, 0, 0);
+  return `<image x="${X0 + bx * PX}" y="${Y0 + by * PX}" width="${w * PX}" height="${h * PX}" href="${c.toDataURL("image/png")}"/>`;
+}
+
+/** Une forme d'une seule couleur devient un tracé de pixels : sa couleur reste modifiable par le CSS. */
+async function toPath(el) {
+  const keep = ["id", "class", "style"].filter((n) => el.hasAttribute(n)).map((n) => `${n}="${el.getAttribute(n)}"`).join(" ");
+  const paint = (n) => el.closest(`[${n}]`)?.getAttribute(n);
+  const opacity = el.getAttribute("opacity") ? ` opacity="${el.getAttribute("opacity")}"` : "";
+  const flat = (c) => (/^#(8280ff|7a78ff|d8d6ff|4644ff|4644dc|2a28e6)$/.test(c) ? { "#d8d6ff": "#fff", "#2a28e6": "#00f", "#7a78ff": "#fff", "#8280ff": "#8280ff", "#4644ff": "#00f", "#4644dc": "#00f" }[c] : /^#0000[01234]/.test(c) ? "#000" : /^#0000/.test(c) ? "#00f" : c.startsWith("url") ? "#8280ff" : c);
+  const run = async (color, override, attrs) => {
+    const { cells } = await read([el], { ...override, opacity: 1 });
+    let d = "", start = null, prev = null;
+    const flush = () => start && (d += `M${X0 + start[0] * PX} ${Y0 + start[1] * PX}h${(prev[0] - start[0] + 1) * PX}v${PX}h-${(prev[0] - start[0] + 1) * PX}z`);
+    for (const c of cells) { if (!prev || c[1] !== prev[1] || c[0] !== prev[0] + 1) { flush(); start = c; } prev = c; }
+    flush();
+    return d ? `<path ${attrs} fill="${flat(color)}"${opacity} d="${d}"/>` : "";
+  };
+  const fill = paint("fill") ?? "#000", stroke = paint("stroke");
+  let out = "";
+  if (fill !== "none") out += await run(fill, { stroke: "none" }, keep);
+  if (stroke && stroke !== "none") out += await run(stroke, { fill: "none" }, fill === "none" ? keep : "");
+  return out;
+}
+
+const special = (el) => ["id", "class", "clip-path"].some((n) => el.hasAttribute(n)) || Object.keys(el.dataset).length || ["text", "image", "clipPath"].includes(el.localName) || [...el.children].some(special);
+const open = (el) => `<g ${[...el.attributes].filter((a) => ["id", "class", "style", "clip-path"].includes(a.name) || (a.name.startsWith("data-") && a.name !== "data-px")).map((a) => `${a.name}="${a.value}"`).join(" ")}>`;
+
+async function convert(parent, px = false) {
+  let out = "", run = [];
+  const flush = async () => { if (run.length) out += await toImage(run); run = []; };
+  for (const el of parent.children) {
+    if (el.localName === "defs") { continue; }
+    const each = px || "px" in el.dataset;
+    if (!each && !special(el)) { run.push(el); continue; }
+    await flush();
+    const raw = () => { const c = el.cloneNode(true); const m = matrix(el); delete c.dataset.raw; m.join() === "1,0,0,1,0,0" ? c.removeAttribute("transform") : c.setAttribute("transform", `matrix(${m})`); return new XMLSerializer().serializeToString(c).replaceAll(` xmlns="${NS}"`, ""); };
+    if (el.dataset.slot) out += "<!--advent-->";
+    else if ("raw" in el.dataset || ["text", "image", "clipPath"].includes(el.localName)) out += raw();
+    else if (el.localName === "g") out += `${open(el)}${await convert(el, each)}</g>`;
+    else out += await toPath(el);
+  }
+  await flush();
+  return out;
+}
+const body = await convert(stage);
+window.room = `<svg id="stage" aria-hidden="true" shape-rendering="crispEdges"><defs>${stage.querySelector("#wall").outerHTML}</defs>${body}</svg>\n`;
+</script>

@@ -1,4 +1,4 @@
-import { gear, wall } from "./room";
+import { gear, wall } from "./objects";
 
 // Décor de l'écran 1. Repère : 1200 x 1357, prolongé de chaque côté pour les écrans larges.
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -9,10 +9,10 @@ const rows = ["Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8
 
 function key(x: number, y: number, w: number, code: string, dark = false) {
   const p = (dx: number, dy: number) => `${(x + dx).toFixed(1)},${(y + dy).toFixed(1)}`;
-  return `<g class="key" data-code="${code}">
-    <path fill="#00001e" d="M${p(-1, 11)} L${p(w + 1, 11)} L${p(w + 2, 21)} L${p(-2, 21)}Z"/>
-    <path fill="${dark ? "#0000b4" : "#2a28e6"}" d="M${p(4, 0)} L${p(w - 4, 0)} L${p(w, 11)} L${p(0, 11)}Z"/>
-    <path fill="${dark ? "#2a28e6" : "#7a78ff"}" d="M${p(4, 0)} L${p(w - 4, 0)} L${p(w - 3, 2.5)} L${p(3, 2.5)}Z"/></g>`;
+  return `<g class="key" data-px data-code="${code}">
+    <path fill="#00001e" d="M${p(-1, 12)} L${p(w + 1, 12)} L${p(w + 2, 20)} L${p(-2, 20)}Z"/>
+    <path fill="${dark ? "#0000b4" : "#2a28e6"}" d="M${p(4, 0)} L${p(w - 4, 0)} L${p(w, 12)} L${p(0, 12)}Z"/>
+    <path fill="${dark ? "#2a28e6" : "#7a78ff"}" d="M${p(4, 0)} L${p(w - 4, 0)} L${p(w - 3, 4)} L${p(3, 4)}Z"/></g>`;
 }
 
 function keyboard() {
@@ -22,7 +22,7 @@ function keyboard() {
     return [l0 + (l1 - l0) * t, r0 + (r1 - r0) * t];
   };
   rows.forEach((codes, r) => {
-    const y = 869 + r * 16.5;
+    const y = 868 + r * 16;
     const [l, right] = line(y, 178, 152, 799, 814);
     const step = (right - l) / 13;
     let x = l;
@@ -78,16 +78,16 @@ const monitor = `<g data-depth="0.12"><path fill="#0000aa" stroke="#00001e" stro
   <rect x="309" y="115" width="598" height="462" rx="24" fill="url(#bezel)"/>
   <g id="glow"><rect x="326" y="132" width="564" height="426" rx="44" fill="#fff" filter="url(#blur)"/>
   <rect x="343" y="146" width="532" height="395" rx="28" fill="#fff"/></g>
-  <rect id="crt" x="343" y="146" width="532" height="395" rx="28" fill="#fff" opacity="0"/>
+  <rect id="crt" data-px="" x="343" y="146" width="532" height="395" rx="28" fill="#fff" opacity="0"/>
   <rect x="343" y="146" width="532" height="395" rx="28" fill="url(#scan)"/>
   <g id="screen-text">
-    <g class="wide"><text x="364" y="392"><tspan x="364">ILYÉS</tspan><tspan x="364" dy="21">MEDJDOUB</tspan></text>
-    <text x="604" y="392" text-anchor="middle"><tspan x="604" data-line="screenRole.0"/><tspan x="604" dy="21" data-line="screenRole.1"/></text>
-    <text x="854" y="392" text-anchor="end"><tspan x="854" data-line="screenSkills.0"/><tspan x="854" dy="21" data-line="screenSkills.1"/><tspan x="854" dy="21" data-line="screenSkills.2"/></text>
-    <path class="rule" d="M427 463H773"/>
-    <text x="604" y="494" text-anchor="middle"><tspan x="604" data-line="screenStatus.0"/><tspan x="604" dy="21" data-line="screenStatus.1"/></text></g>
+    <g class="wide"><text x="364" y="392"><tspan x="364">ILYÉS</tspan><tspan x="364" dy="24">MEDJDOUB</tspan></text>
+    <text x="604" y="392" text-anchor="middle"><tspan x="604" data-line="screenRole.0"/><tspan x="604" dy="24" data-line="screenRole.1"/></text>
+    <text x="854" y="392" text-anchor="end"><tspan x="854" data-line="screenSkills.0"/><tspan x="854" dy="24" data-line="screenSkills.1"/><tspan x="854" dy="24" data-line="screenSkills.2"/></text>
+    <path class="rule" fill="none" stroke="#00f" stroke-width="4" d="M427 463H773"/>
+    <text x="604" y="494" text-anchor="middle"><tspan x="604" data-line="screenStatus.0"/><tspan x="604" dy="24" data-line="screenStatus.1"/></text></g>
     <g class="tall"><text x="604" y="392" text-anchor="middle"><tspan x="604">ILYÉS MEDJDOUB</tspan><tspan x="604" dy="44" data-line="screenRole.0"/><tspan x="604" dy="38" data-line="screenRole.1"/></text>
-    <path class="rule" d="M427 502H773"/></g>
+    <path class="rule" fill="none" stroke="#00f" stroke-width="4" d="M427 502H773"/></g>
   </g>
   <path stroke="#00001e" stroke-width="4" d="M278 601H938"/>
   <path fill="none" stroke="#00001e" stroke-width="4" d="M796 601V646M796 629H863V601"/>
@@ -103,7 +103,7 @@ const monitor = `<g data-depth="0.12"><path fill="#0000aa" stroke="#00001e" stro
       .map(([d, i]) => `<g class="sticker"><path stroke="#fff" stroke-width="15" d="${d}"/><path stroke="${i === 2 ? "#00003c" : "#0000be"}" stroke-width="8" d="${d}"/></g>`)
       .join("")}</g></g>`;
 
-const cup = `<g id="cup" data-depth="-0.2"><g class="steam" fill="url(#vapor)">
+const cup = `<g id="cup" data-depth="-0.2"><g class="steam" data-px fill="url(#vapor)">
   <path d="M1062 660c-34-36 22-58 4-92-8-16-20-24-12-46h28c-6 20 14 30 16 52 2 34-32 50-10 86z"/>
   <path d="M1108 660c-30-30 26-58 14-88-8-20-26-22-18-50h60c-22 28-22 46-24 62-4 32-30 48-12 76z"/>
   <path d="M1086 662c-26-26 18-44 4-74-8-18-14-26-4-52h22c-8 24 10 36 10 58 0 30-26 40-8 68z"/></g>
@@ -129,32 +129,31 @@ const handheld = `<g id="console"><path fill="#00000c" opacity=".55" d="M-292 10
 
 const extras = `<g data-depth="-0.3">
   ${handheld}
-  <path id="cord" fill="none" stroke="#8280ff" stroke-width="5" d=""/>
+  <path id="cord" data-raw="" fill="none" stroke="#8280ff" stroke-width="4" d=""/>
   ${gear}
   <g id="desk-mouse"><path fill="#00000c" opacity=".55" d="M1196 1000Q1246 1030 1306 1000L1300 1020Q1246 1036 1200 1018Z"/>
   <g class="body"><path fill="#d8d6ff" stroke="#00001e" stroke-width="3" d="M1194 930Q1200 880 1238 880T1288 930L1298 988Q1296 1012 1246 1012T1190 988Z"/>
   <path class="left-button" fill="#fff" stroke="#00001e" stroke-width="3" d="M1194 932Q1202 881 1240 881V940Q1214 938 1194 932Z"/>
-  <path fill="none" stroke="#00001e" stroke-width="3" d="M1193 934Q1240 946 1289 934"/><path fill="#00f" stroke="#00001e" stroke-width="2.5" d="M1234 896h13v24h-13z"/><path class="wheel" stroke="#fff" stroke-width="3" stroke-dasharray="3 4" d="M1240.500 898v20"/><path class="mouse-led" fill="#00f" d="M1226 972h30v6h-30z"/></g>
+  <path fill="none" stroke="#00001e" stroke-width="3" d="M1193 934Q1240 946 1289 934"/><path fill="#00f" stroke="#00001e" stroke-width="2.5" d="M1234 896h13v24h-13z"/><path class="wheel" data-raw="" stroke="#fff" stroke-width="3" stroke-dasharray="3 4" d="M1240.500 898v20"/><path class="mouse-led" fill="#00f" d="M1226 972h30v6h-30z"/></g>
   <g class="hint"><path fill="#fff" stroke="#00001e" stroke-width="3" d="M1318 916H1486V978H1318V956L1302 948L1318 938Z"/><text class="hint-text" x="1402" y="942" text-anchor="middle"><tspan x="1402" data-line="hint.0"/><tspan x="1402" dy="22" data-line="hint.1"/></text></g></g></g>`;
 
 export const world = `<svg id="stage" viewBox="90 40 1020 1110" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
   <defs>
     <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0deff"/><stop offset=".5" stop-color="#f4f3ff"/><stop offset="1" stop-color="#dad8ff"/></linearGradient>
     <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0000f0"/><stop offset=".3" stop-color="#00005a"/><stop offset="1" stop-color="#00003c"/></linearGradient>
-    <linearGradient id="vapor" gradientUnits="userSpaceOnUse" x1="0" y1="522" x2="0" y2="660"><stop stop-color="#8280ff" stop-opacity="0"/><stop offset=".45" stop-color="#8280ff"/><stop offset="1" stop-color="#8280ff"/></linearGradient>
+    <linearGradient id="vapor" gradientUnits="userSpaceOnUse" x1="0" y1="522" x2="0" y2="660"><stop stop-color="#8280ff" stop-opacity="0"/><stop offset=".45" stop-color="#8280ff" stop-opacity=".75"/><stop offset="1" stop-color="#8280ff" stop-opacity=".6"/></linearGradient>
     <filter id="blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="11"/></filter>
     <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><path fill="#2a28e6" d="M0 0h4v4H0zM4 4h4v4H4z"/></pattern>
     <pattern id="dotsDark" width="8" height="8" patternUnits="userSpaceOnUse"><path fill="#00001e" d="M0 0h4v4H0zM4 4h4v4H4z"/></pattern>
     <pattern id="dotsLight" width="8" height="8" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0zM4 4h4v4H4z"/></pattern>
-    ${[2, 3, 4].map((n, i) => `<pattern id="glow${i}" width="8" height="8" patternUnits="userSpaceOnUse"><path fill="#0000c8" d="M0 0h${n}v${n}h-${n}zM4 4h${n}v${n}h-${n}z"/></pattern>`).join("")}
     <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#00f" fill-opacity=".05" d="M0 0h4v1.5H0z"/></pattern>
-    <pattern id="wall" x="57" width="62.8" height="100" patternUnits="userSpaceOnUse"><path fill="#4644dc" d="M0 0h1.6v100H0z"/></pattern>
+    <pattern id="wall" x="56" width="64" height="8" patternUnits="userSpaceOnUse"><path fill="#00f" d="M0 0h4v4H0z"/></pattern>
+    <radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="609" cy="2720" r="1150" gradientTransform="matrix(1 0 0 .29 0 0)"><stop stop-color="#0000d8"/><stop offset=".55" stop-color="#000080"/><stop offset="1" stop-color="#000"/></radialGradient>
   </defs>
-  <rect x="-3000" y="-2000" width="7200" height="2700" fill="#fff"/><rect x="-3000" y="-2000" width="7200" height="2700" fill="url(#wall)"/>
+  <g data-raw><rect x="-3000" y="-2000" width="7200" height="2700" fill="#fff"/><rect x="-3000" y="-2000" width="7200" height="2648" fill="url(#wall)"/></g>
   ${poster}${wall}${nightWindow}
-  <rect x="-3000" y="647" width="7200" height="4000" fill="#00003c"/>
-  <path fill="#00002a" d="M84 1042H1116L1330 1700V4600H-130V1700Z"/>
-  <clipPath id="desktop"><path d="M-3000 647H4200V3000H-3000Z"/></clipPath><g clip-path="url(#desktop)"><ellipse cx="609" cy="800" rx="1120" ry="330" fill="url(#glow0)"/><ellipse cx="609" cy="800" rx="900" ry="250" fill="url(#glow1)"/><ellipse cx="609" cy="800" rx="730" ry="185" fill="url(#glow2)"/></g>
+  <rect data-raw="" x="-3000" y="648" width="7200" height="4000" fill="#000"/>
+  <rect x="-1000" y="648" width="3240" height="992" fill="url(#lamp)"/>
   <rect x="-16" y="690" width="1232" height="213" rx="106" fill="#d8d6ff" stroke="#00000c" stroke-width="6"/>
   <ellipse cx="655" cy="797" rx="474" ry="82" fill="#8280ff"/>
   <g id="monitor">${monitor}</g>${cup}${extras}

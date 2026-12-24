@@ -1,6 +1,5 @@
 import "@fontsource/silkscreen/latin-400.css";
 import "@fontsource/silkscreen/latin-700.css";
-import "@fontsource/montserrat/latin-600.css";
 import "@fontsource/dotgothic16/latin-400.css";
 import "@fontsource/dotgothic16/latin-ext-400.css";
 import "./style.css";
@@ -9,7 +8,7 @@ import { applyLang, initialLang, type Lang } from "./i18n";
 import { calm, toggleMotion } from "./motion";
 import { createOs } from "./os";
 import { createTitle } from "./title";
-import { world } from "./world";
+import { world } from "./room";
 
 const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
 
@@ -27,10 +26,15 @@ const tick = () => (clock.textContent = new Date().toLocaleTimeString("fr-FR", {
 tick();
 setInterval(tick, 10_000);
 
+const scene = $<HTMLElement>("#scene");
 const title = createTitle($<HTMLCanvasElement>("#title"), stage);
 const portrait = matchMedia("(max-aspect-ratio: 4/5)");
 function layout() {
-  stage.setAttribute("viewBox", portrait.matches ? "90 -60 1020 1110" : "90 40 1020 1110");
+  // Un pixel dessiné (4 unités) doit tomber sur un nombre entier de pixels d'écran, sinon la trame bave.
+  const { clientWidth: w, clientHeight: h } = scene;
+  const fit = Math.min(w / 1020, h / 1110) * 4 * devicePixelRatio;
+  const scale = (fit < 2 ? fit : Math.floor(fit + 0.35)) / 4 / devicePixelRatio;
+  stage.setAttribute("viewBox", `${Math.round(600 * scale - w / 2) / scale} ${portrait.matches ? -60 : 40} ${w / scale} ${h / scale}`);
   title.resize();
 }
 layout();
@@ -59,7 +63,17 @@ const moveMouse = () => {
   gsap.set(deskMouse, { x: pos.x, y: pos.y });
   const x = 1240 + pos.x;
   const y = 882 + pos.y;
-  cord.setAttribute("d", `M${x} ${y}C${x - 8} ${y - 62} ${1330 + pos.x * 0.5} ${808 + pos.y * 0.3} 1440 742S1600 700 1760 690`);
+  // Le fil, case par case sur la grille de 4.
+  const from = [x, y, x - 8, y - 62, 1340 + pos.x * 0.5, 800 + pos.y * 0.3, 1900, 700];
+  let d = "";
+  let last = "";
+  for (let i = 0; i <= 260; i++) {
+    const t = i / 260;
+    const at = (k: number) => Math.round(((1 - t) ** 3 * from[k] + 3 * (1 - t) ** 2 * t * from[k + 2] + 3 * (1 - t) * t * t * from[k + 4] + t ** 3 * from[k + 6]) / 4) * 4;
+    const cell = `M${at(0)} ${at(1)}h4v4h-4z`;
+    if (cell !== last) d += last = cell;
+  }
+  cord.setAttribute("d", d);
 };
 moveMouse();
 const slide = (x: number, y: number, duration = 0.5) => gsap.to(pos, { x, y, duration, ease: "power3.out", overwrite: true, onUpdate: moveMouse });
@@ -69,7 +83,6 @@ addEventListener("pointerup", () => click(false));
 addEventListener("pointercancel", () => click(false));
 
 // Passage bureau <-> système : on zoome jusqu'à ce que l'écran remplisse la page.
-const scene = $<HTMLElement>("#scene");
 const osRoot = $<HTMLElement>("#os");
 const zoom = $<HTMLElement>("#zoom");
 const enterButton = $<HTMLButtonElement>("#enter");

@@ -254,7 +254,6 @@ export const skills: { name: T; items: string[] }[] = [
 
 export const studies: { when: T; what: T; where: string }[] = [
   { when: ["Depuis sept. 2026", "Since Sept. 2026", "Desde sept. de 2026"], what: "Master of Science Cloud & Mobile", where: "SUPINFO Paris" },
-  { when: ["Juin 2026", "June 2026", "Junio de 2026"], what: ["Certificat Claude 101", "Claude 101 certificate", "Certificado Claude 101"], where: "Anthropic" },
   { when: "2024 - 2026", what: ["BUT Informatique, 2e et 3e années", "BUT degree in Computer Science, years 2 and 3", "BUT Informática, 2.º y 3.er año"], where: "Université Sorbonne Paris Nord, Villetaneuse" },
   { when: "2022 - 2024", what: ["BTS SIO, option SLAM", "BTS SIO diploma, software track", "BTS SIO, opción desarrollo"], where: "Lycée Louise Michel, Bobigny" },
   { when: "2021 - 2022", what: ["BUT Informatique, 1re année", "BUT degree in Computer Science, year 1", "BUT Informática, 1.er año"], where: "IUT de Montreuil" },

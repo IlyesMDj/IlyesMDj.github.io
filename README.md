@@ -24,7 +24,7 @@ npm run dev
 | `src/content.ts` | projets, expériences, événements, compétences, formation |
 | `src/i18n.ts` | textes du bureau et de la barre |
 | `src/os.ts` | fenêtres |
-| `src/world.ts`, `src/room.ts` | dessin de la chambre |
+| `tools/room/`, puis `/tools/room.html` | dessin de la chambre, converti en gros pixels dans `src/room.svg` |
 | `tools/art.html` | atelier des jaquettes et affiches, exportées dans `public/art` |
 | `src/programs.ts` | un petit programme par grand projet |
 

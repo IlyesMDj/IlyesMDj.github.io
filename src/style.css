@@ -21,18 +21,17 @@ body {
 #stage { overflow: visible; }
 #title { position: absolute; pointer-events: none; }
 
-#screen-text text { font: 600 16.5px "Montserrat", sans-serif; fill: #2f2ce0; letter-spacing: 0.02em; }
-#screen-text .rule { stroke: var(--mid); stroke-width: 2; }
+#screen-text text { font: 400 16px var(--pixel); fill: var(--blue); }
 #screen-text .tall { display: none; }
 .poster-title { font: 700 62px var(--pixel); fill: var(--lavender); }
-.poster-small { font: 400 15px var(--pixel); fill: #fff; }
+.poster-small { font: 400 16px var(--pixel); fill: #fff; }
 
 .spark { animation: spark 1.6s steps(3) infinite; }
 @keyframes spark { 0%, 100% { opacity: 0.1; } 45% { opacity: 1; } }
 .star { animation: spark 4s steps(4) infinite; }
 .led { animation: led 1.4s steps(1) infinite; }
 @keyframes led { 50% { opacity: 0.25; } }
-.steam path { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0.35; animation: steam 3.8s ease-in-out infinite; }
+.steam path { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0.7; animation: steam 3.8s ease-in-out infinite; }
 .steam path:nth-child(2) { animation-delay: -1.3s; }
 .steam path:nth-child(3) { animation-delay: -2.6s; }
 @keyframes steam {
@@ -40,8 +39,8 @@ body {
   45% { transform: translateY(0) skewX(9deg); opacity: 0.65; }
   100% { transform: translateY(-34px) scale(1.25, 1.1) skewX(-10deg); opacity: 0; }
 }
-.swing { transform-box: view-box; transform-origin: 1168px 268px; animation: swing 3.2s ease-in-out infinite alternate; }
-.swing.late { transform-origin: 1240px 268px; animation-duration: 3.9s; }
+.swing { transform-box: fill-box; transform-origin: 50% 0; animation: swing 3.2s ease-in-out infinite alternate; }
+.swing.late { animation-duration: 3.9s; }
 @keyframes swing { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
 
 .card { display: none; }
@@ -99,7 +98,7 @@ body {
     background: var(--blue);
   }
   .card-bar { display: flex; justify-content: space-between; padding: 4px 10px; background: #fff; color: var(--blue); font-size: 15px; }
-  .card-body { display: grid; gap: 6px; padding: 14px; font: 600 15px/1.4 "Montserrat", sans-serif; }
+  .card-body { display: grid; gap: 6px; padding: 14px; font: 600 15px/1.4 "DotGothic16", sans-serif; }
   .card-name { font: 700 22px/1.1 var(--pixel); }
 }
 @media (max-width: 760px) {
