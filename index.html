@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ilyés Medjdoub, développeur full stack web & mobile</title>
+    <meta name="description" content="Portfolio d'Ilyés Medjdoub, développeur full stack web & mobile, en recherche d'alternance en Île-de-France." />
+    <meta name="theme-color" content="#00003c" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <main id="scene">
+      <h1 class="sr-only">Portfolio, Ilyés Medjdoub</h1>
+      <div id="world"></div>
+      <canvas id="title" aria-hidden="true"></canvas>
+      <section class="card">
+        <p class="card-bar"><span aria-hidden="true">X</span><span>PROFIL.TXT</span></p>
+        <div class="card-body">
+          <p class="card-name">Ilyés Medjdoub</p>
+          <p data-i18n="role"></p>
+          <p data-i18n="status"></p>
+          <p data-i18n="rhythm"></p>
+        </div>
+      </section>
+    </main>
+    <nav class="taskbar" data-i18n-label="nav">
+      <a href="/CV_Ilyes_MEDJDOUB.pdf" target="_blank" rel="noopener" class="primary" data-i18n="cv"></a>
+      <a href="https://github.com/IlyesMDj" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/ily%C3%A9s-medjdoub-5854352b0/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:ilyes.medjd@gmail.com">E-mail</a>
+      <div class="langs" role="group" data-i18n-label="lang">
+        <button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button>
+        <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+        <button type="button" data-lang="es" lang="es" aria-label="Español">ES</button>
+      </div>
+      <time id="clock"></time>
+    </nav>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
