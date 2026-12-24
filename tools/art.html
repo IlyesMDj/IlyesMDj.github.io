@@ -143,10 +143,6 @@ make("poster-dojo", 60, 62, WHITE, BLUE, (p) => {
   p.disc(p.down(1, 0.75, 6, 50), 30, 26, 21); p.fill(0, "M4 26H22L25 22H35L38 26H56V33H38L48 54 41 57 32 36H28L19 57 12 54 22 33H4Z"); p.fill(1, "M6 28H24V31H6ZM36 28H54V31H36ZM26 24H34V35H26Z"); p.fill(1, "M23 36L15 53 18 54 27 36ZM37 36L45 53 42 54 33 36Z"); p.text(1, "柔術", 48, 61, dot(11));
 });
 
-/* Mots pour les fenêtres */
-make("word-oss", 96, 36, BLACK, WHITE, (p) => { p.wide(1, "OSS!", 2, 2, 92, 32); p.line(0, 1, "M0 12L96 8M0 25L96 28"); });
-make("word-ilyes", 120, 44, WHITE, BLACK, (p) => { p.text(1, "Ilyés", 58, 33, script(34)); });
-make("word-tsuzuku", 104, 40, BLUE, WHITE, (p) => { p.text(1, "つづく", 52, 33, dot(33)); });
 
 /* Cadres de fenêtre au bord abîmé */
 for (const [name, color] of [["white", WHITE], ["blue", BLUE]])

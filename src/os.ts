@@ -3,7 +3,6 @@ import { events, jobs, projects, skills, studies, tr, ui, type Entry, type Pictu
 import { currentLang } from "./i18n";
 import { calm } from "./motion";
 import { programs } from "./programs";
-import { drawSkull } from "./skull";
 
 const small = matchMedia("(max-width: 760px)");
 const t = (value: T) => tr(value, currentLang());
@@ -20,9 +19,9 @@ const icon = {
 const svg = (name: keyof typeof icon) => `<svg viewBox="0 0 16 16" aria-hidden="true">${icon[name]}</svg>`;
 const launcher = (id: string, name: T, kind: keyof typeof icon) => `<button type="button" class="launcher" data-open="${id}">${programs[id] ? `<svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">${programs[id].icon}</svg>` : svg(kind)}<span>${t(name)}</span></button>`;
 /** Chaque projet a sa jaquette, dessinée dans tools/art.html. */
-const shelf = () => `<div class="covers">${projects.map((e) => `<button type="button" class="cover" data-open="${e.id}"><img src="/art/${e.id}.png" width="160" height="208" alt=""><span>${t(e.name)}</span></button>`).join("")}</div>`;
+const shelf = () => `<button type="button" class="first" data-open="${projects[0].id}"><img src="/art/${projects[0].id}.png" width="160" height="208" alt=""><span><i>${t(ui.startHere)}</i><b>${t(projects[0].name)}</b><span>${t(projects[0].summary)}</span><em>${t(ui.tryIt)}</em></span></button><h3>${t(ui.otherProjects)}</h3><div class="covers">${projects.slice(1).map((e) => `<button type="button" class="cover" data-open="${e.id}"><img src="/art/${e.id}.png" width="160" height="208" alt=""><span>${t(e.name)}</span></button>`).join("")}</div>`;
 const rows = (entries: Entry[]) => `<div class="rows">${entries.map((e) => `<button type="button" data-open="${e.id}"><b>${t(e.name)}</b><span>${t(e.context)}</span></button>`).join("")}</div>`;
-const word = (name: string, width: number, height: number) => `<img class="word" src="/art/word-${name}.png" width="${width}" height="${height}" alt="">`;
+
 
 const picture = (p: Picture) => {
   const img = (src: string, alt: string, name = "") => `<img src="${src}" width="${p.width}" height="${p.height}" alt="${alt}" class="${name}" loading="lazy">`;
@@ -44,14 +43,13 @@ const entryBody = (e: Entry) => `<p class="context">${t(e.context)}</p><p class=
   ${e.opens ? `<p class="actions">${btn(`data-open="${e.opens}"`, ui.seeProject)}</p>` : ""}
   ${e.links ? `<p class="actions">${e.id === "modo-rush" ? btn('data-open="game"', ui.play) : ""}${e.links.map((l) => `<a class="btn" href="${l.url}" target="_blank" rel="noopener">${t(l.label)}</a>`).join("")}</p>` : ""}`;
 
-const error = (text: T, buttons: string): Spec => ({ title: ui.error, tone: "black", width: 330, body: () => `<p class="alert"><i aria-hidden="true">X</i>${t(text)}</p><p class="actions center">${buttons}</p>` });
 const btn = (attribute: string, label: T) => `<button type="button" class="btn" ${attribute}>${t(label)}</button>`;
 
 const specs: Record<string, Spec> = {
   profile: {
-    title: ui.profile, tone: "blue", width: 560,
-    body: () => `<div class="who">${picture(events[0].images![0])}<div><p class="big">Ilyés Medjdoub</p><p class="lead" data-i18n="role"></p></div></div><p>${t(ui.pitch)}</p><p class="tag"><span data-i18n="status"></span><br><span data-i18n="rhythm"></span></p>
-      <p class="actions">${btn('data-open="projects"', ui.projects)}${btn('data-open="jobs"', ui.jobs)}${btn('data-open="contact"', ui.contact)}</p>`,
+    title: ui.profile, tone: "blue", width: 780,
+    body: () => `<div class="who">${picture(events[0].images![0])}<div><p class="big">Ilyés Medjdoub</p><p class="lead" data-i18n="role"></p><p>${t(ui.pitch)}</p><p class="tag"><span data-i18n="status"></span><br><span data-i18n="rhythm"></span></p></div></div>
+      <p class="actions">${btn('data-open="contact"', ui.contact)}</p>`,
   },
   projects: { title: ui.projects, tone: "black", width: 940, body: shelf },
   jobs: { title: ui.jobs, tone: "white", width: 600, body: () => rows(jobs) },
@@ -65,34 +63,23 @@ const specs: Record<string, Spec> = {
   skills: { title: ui.skills, tone: "black", width: 640, body: skillsBody },
   events: { title: ui.events, tone: "blue", width: 600, body: () => rows(events) },
   game: { title: "MODO RUSH", tone: "black", width: 1060, body: () => `<p class="alert"><i aria-hidden="true">!</i><span>${t(ui.gameWarning)}</span></p><p class="actions center">${btn("data-play", ui.gameStart)}${btn("data-close", ui.cancel)}</p>` },
-  virus: { title: ui.virus, tone: "blue", width: 340, body: () => `<canvas class="skull" aria-hidden="true"></canvas><p class="center">${t(ui.virusText)}</p><p class="actions center">${btn('data-open="contact"', ui.recruit)}</p>` },
-  coffee: { ...error(ui.coffee, ""), body: () => `<p class="alert"><i aria-hidden="true">X</i>${t(ui.coffee)}</p><p class="actions center">${btn("data-spawn", ui.retry)}${btn("data-close", ui.cancel)}</p>` },
-  missing: { title: ui.error, tone: "white", width: 360, body: () => `<p class="alert"><i aria-hidden="true">X</i>${t(ui.missing)}</p><p class="actions center">${btn('data-open="contact"', ui.fix)}</p>` },
-  match: { title: ui.match, tone: "blue", width: 300, body: () => `<p class="alert">${t(ui.matchText)}</p><p class="actions center">${btn("data-close", ui.both)}</p>` },
-  oss: { title: ui.oss, tone: "black", width: 244, body: () => word("oss", 192, 72) },
-  sign: { title: ui.sign, tone: "white", width: 292, body: () => word("ilyes", 240, 88) },
-  next: { title: ui.next, tone: "blue", width: 260, body: () => word("tsuzuku", 208, 80) },
-  loading: { title: "MUSCU.EXE", tone: "blue", width: 320, body: () => `<p>${t(ui.loading)}</p><div class="progress" aria-hidden="true">${"<i></i>".repeat(14)}</div>` },
 };
 for (const e of [...projects, ...jobs, ...events]) specs[e.id] = { title: e.name, tone: "blue", width: 580, body: () => entryBody(e) };
 // Les projets qui ont leur programme s'ouvrent dessus ; la fiche passe dans un onglet.
 for (const [id, { width, tone }] of Object.entries(programs)) Object.assign(specs[id], { program: id, width, tone });
 
-/** Fenêtres du décor : fermables et déplaçables, absentes sur mobile. */
-const decor: [string, number, number][] = [
-  ["virus", 0.735, 0.03], ["next", 0.18, 0.4], ["oss", 0.2, 0.04], ["sign", 0.6, 0.02], ["loading", 0.17, 0.7],
-  ["coffee", 0.62, 0.62], ["coffee", 0.612, 0.6], ["coffee", 0.604, 0.58], ["coffee", 0.596, 0.56], ["coffee", 0.588, 0.54],
-  ["missing", 0.36, 0.72], ["match", 0.78, 0.76],
-];
+/** L'ordre de lecture : chaque fenêtre propose la suivante, et une fiche ramène à sa liste. */
+const steps = ["profile", "projects", "jobs", "skills", "events", "studies", "contact"];
+const links: Record<string, { back?: string; next?: string }> = { game: { back: "modo-rush" } };
+steps.forEach((id, i) => (links[id] = { next: steps[i + 1] }));
+for (const [back, list] of [["projects", projects], ["jobs", jobs], ["events", events]] as const) list.forEach((e, i) => (links[e.id] = { back, next: list[i + 1]?.id }));
 
 export function createOs(root: HTMLElement) {
-  root.innerHTML = `<canvas class="doodle" aria-hidden="true"></canvas><div class="icons"></div><div class="mascot" aria-hidden="true"><svg viewBox="0 0 120 120" shape-rendering="geometricPrecision"><circle cx="60" cy="60" r="52" fill="#000" stroke="#fff" stroke-width="5"/><ellipse class="eye" cx="44" cy="44" rx="7" ry="15" fill="#fff"/><ellipse class="eye" cx="74" cy="44" rx="7" ry="15" fill="#fff"/><path d="M26 66Q60 118 96 62" fill="none" stroke="#fff" stroke-width="6"/><path d="M3 3H117V117H3Z" fill="none" stroke="#fff" stroke-width="1.5"/><path fill="#fff" d="M-2-2h10v10H-2zM112-2h10v10h-10zM-2 112h10v10H-2zM112 112h10v10h-10zM55-2h10v10H55zM55 112h10v10H55z"/></svg></div>
-    <svg class="hourglass" viewBox="0 0 16 22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M1 0h14v2H1zM1 20h14v2H1zM3 3h10v4h-1v1h-1v1h-1v1H9v2h1v1h1v1h1v1h1v4H3v-4h1v-1h1v-1h1v-1h1v-2H6V9H5V8H4V7H3z"/><path fill="#000" d="M5 4h6v1H5zM7 13h2v1h1v1h1v2H5v-2h1v-1h1z"/></svg>`;
+  root.innerHTML = `<canvas class="doodle" aria-hidden="true"></canvas><div class="icons"></div><div class="mascot" aria-hidden="true"><svg viewBox="0 0 120 120" shape-rendering="geometricPrecision"><circle cx="60" cy="60" r="52" fill="#000" stroke="#fff" stroke-width="5"/><ellipse class="eye" cx="44" cy="44" rx="7" ry="15" fill="#fff"/><ellipse class="eye" cx="74" cy="44" rx="7" ry="15" fill="#fff"/><path d="M26 66Q60 118 96 62" fill="none" stroke="#fff" stroke-width="6"/><path d="M3 3H117V117H3Z" fill="none" stroke="#fff" stroke-width="1.5"/><path fill="#fff" d="M-2-2h10v10H-2zM112-2h10v10h-10zM-2 112h10v10H-2zM112 112h10v10h-10zM55-2h10v10H55zM55 112h10v10H55z"/></svg></div>`;
   const icons = root.querySelector<HTMLElement>(".icons")!;
-  const windows = new Map<HTMLElement, { id: string; spec: Spec; from: HTMLElement | null; stop?: (() => void) | void; about?: boolean }>();
+  const windows = new Map<HTMLElement, { id: string; spec: Spec; stop?: (() => void) | void; about?: boolean }>();
   const main = new Map<string, HTMLElement>();
   let z = 10;
-  let cascade = 0;
 
   function fill(el: HTMLElement) {
     // Changer de langue ne doit pas couper une partie en cours.
@@ -116,20 +103,21 @@ export function createOs(root: HTMLElement) {
       fresh.classList.add("app", spec.program);
       info.stop = programs[spec.program].run(fresh, { t, open });
     } else fresh.innerHTML = spec.body();
+    const { back, next } = links[info.id];
+    el.querySelector(".steps")!.innerHTML = `${back ? btn(`data-open="${back}"`, specs[back].title).replace("btn", "btn back") : ""}${next ? `<button type="button" class="btn next" data-open="${next}"><span>${t(ui.next)}</span> ${t(specs[next].title)}</button>` : ""}`;
     document.dispatchEvent(new CustomEvent("translate", { detail: el }));
-    paint();
   }
 
-  function build(id: string, from: HTMLElement | null, extra: boolean) {
+  function build(id: string) {
     const spec = specs[id];
     const el = document.createElement("section");
-    el.className = `win ${spec.tone}${extra ? " decor" : ""}${["oss", "loading", "missing", "jobs", "profile", "sign"].includes(id) ? " flip" : ""}`;
+    el.className = `win ${spec.tone}`;
     el.style.width = `${spec.width}px`;
     el.tabIndex = -1;
     const label = `win-${z}-${id}`;
     el.setAttribute("aria-labelledby", label);
-    el.innerHTML = `<header><h2 id="${label}"></h2><button type="button" class="x" data-close><span aria-hidden="true"></span></button></header><div class="body"></div>`;
-    windows.set(el, { id, spec, from });
+    el.innerHTML = `<header><h2 id="${label}"></h2><button type="button" class="x" data-close><span aria-hidden="true"></span></button></header><div class="body"></div><p class="steps actions"></p>`;
+    windows.set(el, { id, spec });
     el.style.zIndex = String(++z);
     root.append(el);
     fill(el);
@@ -141,38 +129,50 @@ export function createOs(root: HTMLElement) {
     gsap.set(el, { x: gsap.utils.clamp(8, Math.max(8, max.x), x), y: gsap.utils.clamp(8, Math.max(8, max.y), y) });
   }
 
-  const pop = (el: HTMLElement, delay = 0) => {
-    if (!calm) gsap.fromTo(el, { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.34, delay, ease: "back.out(1.6)", clearProps: "opacity" }); // Effacer « scale » effacerait aussi la position.
+  const pop = (el: HTMLElement) => {
+    if (!calm) gsap.fromTo(el, { scale: 0.94, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: "power2.out", clearProps: "opacity" }); // Effacer « scale » effacerait aussi la position.
   };
 
-  function open(id: string, from: HTMLElement | null = null) {
+  /** Une seule fenêtre à la fois : ouvrir la suivante range la précédente. */
+  function open(id: string) {
     if (!specs[id]) return;
     let el = main.get(id);
     if (!el) {
-      el = build(id, from, false);
+      for (const old of windows.keys()) remove(old);
+      el = build(id);
       main.set(id, el);
-      const step = (cascade++ % 6) * 30;
-      place(el, Math.max(root.clientWidth * 0.19, (root.clientWidth - el.offsetWidth) / 2) + step, root.clientHeight * 0.05 + step);
+      const free = icons.offsetLeft + icons.offsetWidth;
+      place(el, free + (root.clientWidth - free - el.offsetWidth) / 2, 12);
       pop(el);
     }
     el.style.zIndex = String(++z);
     el.focus({ preventScroll: true });
     history.replaceState(null, "", `#${id}`);
+    mark();
   }
 
-  function close(el: HTMLElement) {
-    const info = windows.get(el);
-    if (!info) return;
-    info.stop?.();
+  function remove(el: HTMLElement) {
+    windows.get(el)?.stop?.();
+    main.delete(windows.get(el)!.id);
     windows.delete(el);
-    if (main.get(info.id) === el) main.delete(info.id);
-    const done = () => el.remove();
-    if (calm) done();
-    else gsap.to(el, { scale: 0.1, opacity: 0, duration: 0.2, ease: "power2.in", onComplete: done });
-    if (!el.classList.contains("decor")) history.replaceState(null, "", "#os");
-    const next = [...main.values()].sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))[0];
-    const target = info.from?.isConnected ? info.from : (next ?? icons.querySelector<HTMLElement>("button"));
-    target?.focus({ preventScroll: true });
+    el.remove();
+  }
+
+  /** Fermer une fiche ramène à sa liste. */
+  function close(el: HTMLElement) {
+    const { back } = links[windows.get(el)!.id];
+    if (back) return open(back);
+    remove(el);
+    history.replaceState(null, "", "#os");
+    mark();
+    icons.querySelector<HTMLElement>("button")!.focus({ preventScroll: true });
+  }
+
+  /** Allume dans la palette l'étape où l'on se trouve. */
+  function mark() {
+    let id = [...main.keys()][0];
+    while (links[id]?.back) id = links[id].back!;
+    icons.querySelectorAll<HTMLElement>("[data-open]").forEach((b) => b.toggleAttribute("data-on", b.dataset.open === id));
   }
 
   root.addEventListener("click", (e) => {
@@ -199,13 +199,8 @@ export function createOs(root: HTMLElement) {
       place(win, Number(gsap.getProperty(win, "x")), 8);
       win.querySelector("iframe")!.focus();
     }
-    if (opener) open(opener.dataset.open!, opener);
+    if (opener) open(opener.dataset.open!);
     else if (win && target.closest("[data-close]")) close(win);
-    else if (win && target.closest("[data-spawn]") && windows.size < 24) {
-      const copy = build("coffee", null, true);
-      place(copy, Math.random() * root.clientWidth * 0.8, Math.random() * root.clientHeight * 0.8);
-      pop(copy);
-    }
   });
   root.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -273,26 +268,11 @@ export function createOs(root: HTMLElement) {
   sheet.addEventListener("lostpointercapture", () => (last = null));
   root.addEventListener("click", (e) => (e.target as Element).closest("[data-wipe]") && pen.clearRect(0, 0, sheet.width, sheet.height));
 
-  let light = { x: -0.5, y: -0.6 };
-  let jaw = 0;
-  const paint = () => root.querySelectorAll<HTMLCanvasElement>(".skull").forEach((c) => drawSkull(c, light.x, light.y, jaw));
-  let pending = false;
-  root.addEventListener("pointermove", (e) => {
-    const c = root.querySelector(".skull");
-    if (!c || pending) return;
-    pending = true;
-    requestAnimationFrame(() => {
-      const r = c.getBoundingClientRect();
-      light = { x: gsap.utils.clamp(-1, 1, (e.clientX - r.left - r.width / 2) / 420), y: gsap.utils.clamp(-1, 1, (e.clientY - r.top - r.height / 2) / 420) };
-      jaw = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 190 ? 7 : 0;
-      paint();
-      pending = false;
-    });
-  });
-
   function renderIcons() {
-    icons.innerHTML = `<p class="cap">${t(ui.tools2)}</p>` + launcher("profile", ui.profile, "file") + launcher("projects", ui.projects, "folder") + launcher("jobs", ui.jobs, "folder") + launcher("skills", ui.skills, "tool") + launcher("events", ui.events, "folder") + launcher("studies", ui.studies, "file") + launcher("contact", ui.contact, "mail") +
+    const kinds = { profile: "file", projects: "folder", jobs: "folder", skills: "tool", events: "folder", studies: "file", contact: "mail" } as const;
+    icons.innerHTML = `<p class="cap">${t(ui.tools2)}</p>` + steps.map((id) => launcher(id, specs[id].title, kinds[id as keyof typeof kinds])).join("") +
       `<a class="launcher" href="/CV_Ilyes_MEDJDOUB.pdf" target="_blank" rel="noopener">${svg("file")}<span>${t(ui.cv)}</span></a><p class="pencil">${t(ui.draw)}<button type="button" data-wipe>${t(ui.wipe)}</button></p>`;
+    mark();
   }
   renderIcons();
   document.addEventListener("langchange", () => {
@@ -305,14 +285,7 @@ export function createOs(root: HTMLElement) {
   return {
     has: (id: string) => id in specs,
     open,
-    /** Au premier passage : le décor et le profil s'ouvrent en rafale. */
     start(target = "") {
-      if (!started && !small.matches)
-        decor.forEach(([id, x, y], i) => {
-          const el = build(id, null, true);
-          place(el, x * root.clientWidth, y * root.clientHeight);
-          pop(el, 0.08 * i);
-        });
       if (!started || target) gsap.delayedCall(calm || started ? 0 : 0.55, () => open(target || "profile"));
       started = true;
     },
