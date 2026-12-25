@@ -4,10 +4,12 @@ import "@fontsource/dotgothic16/latin-400.css";
 import "@fontsource/dotgothic16/latin-ext-400.css";
 import "./style.css";
 import { gsap } from "gsap";
-import { applyLang, initialLang, type Lang } from "./i18n";
+import { applyLang, currentLang, initialLang, type Lang } from "./i18n";
 import { calm, toggleMotion } from "./motion";
 import { createOs } from "./os";
-import { createReactions } from "./reactions";
+import { tr } from "./content";
+import { createReactions, type Rect } from "./reactions";
+import { tips } from "./tips";
 import { createRoom } from "./room3d";
 import { hush, musicOn, play, soundOn, startMusic, stopMusic, toggleSound, unhush } from "./sound";
 import { createScreen } from "./room3d/screen";
@@ -72,7 +74,10 @@ addEventListener("keydown", (e) => {
   const k = room?.keyboard.keys.get(e.code);
   if (k && !e.repeat && view === "desk") press(k);
   if (e.key === "Enter" && document.activeElement === document.body) enter();
-  if (e.key === "Escape") leave();
+  if (e.key === "Escape") {
+    hideTip();
+    leave();
+  }
 });
 
 const click = (down: boolean) => room?.click(down);
@@ -100,6 +105,7 @@ const camera = room?.view ?? { panX: 0, panY: 0, zoom: 0, glow: 1, sway: 0 };
 function enter(target = "") {
   if (view === "os" || travel?.isActive()) return;
   room?.aimAt(null);
+  hideTip();
   const arrive = () => {
     show("os");
     os.start(target);
@@ -157,8 +163,38 @@ enterButton.addEventListener("click", () => {
   started = true;
 });
 enterButton.addEventListener("click", () => (view === "os" ? leave() : enter()));
-addEventListener("wheel", (e) => view === "desk" && e.deltaY > 20 && enter(), { passive: true });
+$<HTMLButtonElement>("#hire").addEventListener("click", () => {
+  play("phone");
+  if (view === "os") os.open("contact");
+  else enter("contact");
+});
 
+// La bulle d'un objet : ce qu'il raconte, et un bouton pour ouvrir sa page.
+const tip = document.createElement("section");
+tip.className = "tip";
+tip.hidden = true;
+tip.setAttribute("aria-live", "polite");
+scene.append(tip);
+const hideTip = () => (tip.hidden = true);
+function showTip(id: string, target: string, r: Rect) {
+  const lang = currentLang();
+  const { title, text, go } = tips[id];
+  tip.innerHTML = `<p class="tip-bar"><span>${tr(title, lang)}</span><button type="button" class="x" data-hide aria-label="${tr(["Fermer", "Close", "Cerrar"], lang)}"><span aria-hidden="true"></span></button></p><p>${tr(text, lang)}</p><button type="button" class="tip-go" data-go="${target}">${tr(go, lang)}</button>`;
+  tip.hidden = false;
+  // À côté de l'objet, sans sortir de la chambre.
+  const [w, h] = [tip.offsetWidth, tip.offsetHeight];
+  const x = r.right + w + 24 < scene.clientWidth ? r.right + 12 : r.left - w - 12;
+  tip.style.left = `${gsap.utils.clamp(12, Math.max(12, scene.clientWidth - w - 12), x)}px`;
+  tip.style.top = `${gsap.utils.clamp(12, Math.max(12, scene.clientHeight - h - 12), (r.top + r.bottom - h) / 2)}px`;
+  if (!calm) gsap.fromTo(tip, { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.18, ease: "power2.out" });
+}
+tip.addEventListener("click", (e) => {
+  const b = (e.target as Element).closest<HTMLElement>("button");
+  if (!b) return;
+  hideTip();
+  if (b.dataset.go) enter(b.dataset.go);
+});
+document.addEventListener("langchange", hideTip);
 
 // La chambre : survol, clic sur les objets, et glisser au doigt pour regarder autour.
 let lastMove = 0;
@@ -208,6 +244,7 @@ if (room) {
   canvas.addEventListener("click", (e) => {
     if (drag?.moved || view !== "desk" || travel?.isActive()) return;
     const hit = pick(e.clientX, e.clientY);
+    hideTip();
     if (!hit) return;
     const { open, toy, id } = hit.action;
     play(id ?? toy ?? "");
@@ -215,7 +252,9 @@ if (room) {
     if (toy === "radio" && musicOn()) stopMusic();
     else if (toy === "radio" || !started) startMusic();
     started = true;
-    if (open !== undefined) return enter(open);
+    // Seuls l'écran et la souris font entrer ; les autres objets se présentent d'abord.
+    if (open === "") return enter();
+    if (open) return showTip(id!, open, rectOf(hit.object));
     if (toy) {
       react(rectOf(hit.object), toy);
       if (!calm) toys[toy]?.restart();

@@ -1,14 +1,16 @@
 import { gsap } from "gsap";
-import { portrait, events, jobs, projects, skills, studies, tr, ui, type Entry, type Picture, type T } from "./content";
+import { brief, portrait, events, jobs, projects, story, studies, tr, ui, type Entry, type Picture, type T } from "./content";
 import { currentLang } from "./i18n";
 import { calm } from "./motion";
+import { hire } from "./hire";
 import { programs } from "./programs";
+import { skillset } from "./skillset";
 import { drawSkull } from "./skull";
 
 const small = matchMedia("(max-width: 760px)");
 const t = (value: T) => tr(value, currentLang());
 
-type Spec = { title: T; tone?: "blue" | "black" | "white"; width: number; body: () => string; program?: string };
+type Spec = { title: T; tone?: "blue" | "black" | "white"; width: number; body?: () => string; program?: string; run?: (typeof programs)[string]["run"] };
 
 /** Icône du bureau, dessinée par tools/icons.py. */
 const shortcut = (id: string, name: T, action = `data-open="${id}"`) => `<button type="button" class="launcher" data-icon="${id}" ${action}>${face(id)}<span>${t(name)}</span></button>`;
@@ -25,14 +27,6 @@ const picture = (p: Picture) => {
   if (!p.pixel) return img(p.src, alt, "shot");
   return `<button type="button" class="photo" data-photo aria-pressed="false" aria-label="${t(ui.photoHint)}">${img(p.src, alt)}${img(p.pixel, "", "pixel")}</button>`;
 };
-
-const uses = (tool: string) => {
-  // Mot entier : « Java » ne doit pas trouver « JavaScript », ni « C » trouver « C# ».
-  const word = new RegExp(`(^|[^\\w#+.])${tool.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w#+])`, "i");
-  return [...projects, ...jobs].filter((e) => e.tools && word.test(e.tools));
-};
-const skillsBody = () => `<p>${t(ui.pickTool)}</p>${skills.map((g) => `<h3>${t(g.name)}</h3><div class="palette">${g.items.map((i) => (uses(i).length ? `<button type="button" data-skill="${i}" aria-pressed="false">${i}</button>` : `<span>${i}</span>`)).join("")}</div>`).join("")}
-  <div class="used" aria-live="polite"></div><p class="tools">${t(ui.spoken)}</p>`;
 
 const entryBody = (e: Entry) => `<p class="context">${t(e.context)}</p><p class="lead">${t(e.summary)}</p>${e.images ? `<div class="pictures">${e.images.map(picture).join("")}</div>` : ""}${e.points.length ? `<ul>${e.points.map((p) => `<li>${t(p)}</li>`).join("")}</ul>` : ""}
   ${e.tools ? `<p class="tools"><b>${t(ui.tools)}</b> ${e.tools}</p>` : ""}
@@ -67,20 +61,17 @@ const choice = (key: string, value: string, label: T, on: boolean, sample = "") 
 
 const specs: Record<string, Spec> = {
   profile: {
-    title: ui.profile, tone: "blue", width: 780,
-    body: () => `<div class="who">${picture(portrait)}<div><p class="big">Ilyés Medjdoub</p><p class="lead" data-i18n="role"></p><p>${t(ui.pitch)}</p><p class="tag"><span data-i18n="status"></span><br><span data-i18n="rhythm"></span></p></div></div>
-      <p class="actions">${btn('data-open="contact"', ui.contact)}</p>`,
+    title: ui.profile, tone: "blue", width: 860,
+    body: () => `<div class="who">${picture(portrait)}<div><p class="big">Ilyés Medjdoub</p><p class="lead" data-i18n="role"></p>
+        <dl class="brief">${brief.map(([name, text]) => `<dt>${t(name)}</dt><dd>${t(text)}</dd>`).join("")}</dl></div></div>
+      <h3>${t(ui.story)}</h3><ol class="story">${story.map((s) => `<li><button type="button" data-open="${s.open}"><i>${t(s.when)}</i><b>${t(s.name)}</b><span>${t(s.text)}</span></button></li>`).join("")}</ol>
+      <p class="actions">${btn('data-open="contact"', ui.whyMe).replace("btn", "btn full")}<a class="btn" href="/CV_Ilyes_MEDJDOUB.pdf" target="_blank" rel="noopener" data-i18n="cv"></a></p>`,
   },
   projects: { title: ui.projects, tone: "black", width: 940, body: () => shelf(projects, ui.startHere, ui.tryIt, ui.otherProjects) },
   jobs: { title: ui.jobs, tone: "black", width: 760, body: () => shelf(jobs, ui.latest, ui.see, ui.before) },
   studies: { title: ui.studies, tone: "black", width: 760, body: () => shelf(studies, ui.current, ui.see, ui.before) },
-  contact: {
-    title: ui.contact, tone: "black", width: 520,
-    body: () => `<form id="contact"><label for="c-name">${t(ui.user)}</label><input id="c-name" name="name" autocomplete="name" required>
-      <label for="c-message">${t(ui.message)}</label><textarea id="c-message" name="message" rows="4" required></textarea><button class="btn">${t(ui.send)}</button></form>
-      <p class="mail"><a href="mailto:ilyes.medjd@gmail.com">ilyes.medjd@gmail.com</a></p>`,
-  },
-  skills: { title: ui.skills, tone: "black", width: 640, body: skillsBody },
+  contact: { title: ui.hire, tone: "black", width: 860, run: hire },
+  skills: { title: ui.skills, tone: "black", width: 860, run: skillset },
   events: { title: ui.events, tone: "blue", width: 600, body: () => rows(events) },
   game: { title: "MODO RUSH", tone: "black", width: 1060, body: () => `<p class="alert"><i aria-hidden="true">!</i><span>${t(ui.gameWarning)}</span></p><p class="actions center">${btn("data-play", ui.gameStart)}${btn("data-close", ui.cancel)}</p>` },
   custom: {
@@ -142,7 +133,10 @@ export function createOs(root: HTMLElement) {
     if (spec.program && !info.about) {
       fresh.classList.add("app", spec.program);
       info.stop = programs[spec.program].run(fresh, { t, open });
-    } else fresh.innerHTML = spec.body();
+    } else if (spec.run) {
+      fresh.classList.add(info.id);
+      info.stop = spec.run(fresh, { t, open });
+    } else fresh.innerHTML = spec.body!();
     const { back, next } = links[info.id] ?? {};
     el.querySelector(".steps")!.innerHTML = `${back ? btn(`data-open="${back}"`, specs[back].title).replace("btn", "btn back") : ""}${next ? `<button type="button" class="btn next" data-open="${next}"><span>${t(ui.next)}</span> ${t(specs[next].title)}</button>` : ""}`;
     document.dispatchEvent(new CustomEvent("translate", { detail: el }));
@@ -244,18 +238,12 @@ export function createOs(root: HTMLElement) {
     const opener = target.closest<HTMLElement>("[data-open]");
     const win = target.closest<HTMLElement>(".win");
     const shot = target.closest<HTMLElement>("[data-photo]");
-    const skill = target.closest<HTMLElement>("[data-skill]");
     if (shot) shot.setAttribute("aria-pressed", String(shot.getAttribute("aria-pressed") !== "true"));
     const tab = target.closest<HTMLElement>("[data-tab]");
     if (tab && win) {
       windows.get(win)!.about = tab.dataset.tab === "1";
       fill(win);
       win.querySelector<HTMLElement>('[aria-pressed="true"]')!.focus();
-    }
-    if (skill && win) {
-      win.querySelectorAll("[data-skill]").forEach((b) => b.setAttribute("aria-pressed", String(b === skill)));
-      const tool = skill.dataset.skill!;
-      win.querySelector(".used")!.innerHTML = `<p>${t(ui.usedIn)} <b>${tool}</b></p><p class="actions">${uses(tool).map((e) => btn(`data-open="${e.id}"`, e.name)).join("")}</p>`;
     }
     if (win && target.closest("[data-play]")) {
       win.classList.add("playing");
@@ -291,11 +279,6 @@ export function createOs(root: HTMLElement) {
       save();
       arrange();
     }
-  });
-  root.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const data = new FormData(e.target as HTMLFormElement);
-    location.href = `mailto:ilyes.medjd@gmail.com?subject=${encodeURIComponent(t(ui.mailSubject))}&body=${encodeURIComponent(`${data.get("message")}\n\n${data.get("name")}`)}`;
   });
   root.addEventListener("keydown", (e) => {
     const win = (e.target as HTMLElement).closest<HTMLElement>(".win");

@@ -290,6 +290,21 @@ export const studies: Entry[] = [
   },
 ];
 
+/** Le profil en trois réponses, puis en six étapes. */
+export const brief: [T, T][] = [
+  [["Ce que je fais", "What I do", "Lo que hago"], ["Des applications métier, avec de l'IA quand elle fait gagner du temps.", "Business apps, with AI when it saves time.", "Aplicaciones de negocio, con IA cuando ahorra tiempo."]],
+  [["Ma méthode", "My method", "Mi método"], ["Je pilote des agents qui codent, testent et relisent, puis je vérifie chaque livraison.", "I steer agents that code, test and review, then I check every delivery.", "Dirijo agentes que programan, prueban y revisan, y luego verifico cada entrega."]],
+  [["Ce que je cherche", "What I want", "Lo que busco"], ["Une alternance en Île-de-France pour mon master Cloud & Mobile : 3 semaines en entreprise, 1 semaine à l'école. Je suis disponible immédiatement.", "A work-study contract in the Paris region for my Cloud & Mobile master's: 3 weeks at work, 1 week at school. I am available now.", "Un contrato de formación dual en la región de París para mi máster Cloud & Mobile: 3 semanas en la empresa y 1 en la escuela. Estoy disponible ya."]],
+];
+export const story: { when: T; name: T; text: T; open: string }[] = [
+  { when: "2021", name: ["Gestion", "Management", "Gestión"], text: ["Bac Gestion-Finance, mention Bien", "Baccalauréat in Management and Finance", "Bachillerato de Gestión y Finanzas"], open: "bac" },
+  { when: "2023", name: ["Terrain", "Support", "Soporte"], text: ["Premier stage, au support informatique", "First internship, in IT support", "Primeras prácticas, en soporte informático"], open: "monod" },
+  { when: "2025", name: "Python", text: ["J'automatise les tâches d'une petite entreprise", "I automate a small company's tasks", "Automatizo tareas de una pequeña empresa"], open: "asteria" },
+  { when: "2026", name: ["IA", "AI", "IA"], text: ["Je crée Kanda.GED, qui lit et classe les documents", "I create Kanda.GED, which reads and files documents", "Creo Kanda.GED, que lee y clasifica documentos"], open: "iso-k" },
+  { when: "2026", name: "Full stack", text: ["Alternance chez J4R : web, mobile et base de données", "Work-study at J4R: web, mobile and database", "Formación dual en J4R: web, móvil y base de datos"], open: "j4r" },
+  { when: ["Demain", "Next", "Mañana"], name: ["Chez toi ?", "Your team?", "¿Tu equipo?"], text: ["Il manque une étape à cette histoire", "This story is missing a step", "A esta historia le falta un paso"], open: "contact" },
+];
+
 export const ui = {
   profile: ["PROFIL.TXT", "PROFILE.TXT", "PERFIL.TXT"],
   projects: ["PROJETS", "PROJECTS", "PROYECTOS"],
@@ -297,23 +312,18 @@ export const ui = {
   studies: ["FORMATION", "EDUCATION", "FORMACIÓN"],
   skills: ["COMPÉTENCES", "SKILLS", "HABILIDADES"],
   events: ["ÉVÉNEMENTS", "EVENTS", "EVENTOS"],
-  pickTool: ["Clique sur un outil plein pour voir les projets qui l'utilisent.", "Click a filled tool to see the projects that use it.", "Haz clic en una herramienta rellena para ver los proyectos que la usan."],
-  usedIn: ["Utilisé dans", "Used in", "Usado en"],
   spoken: ["Français, anglais B1, espagnol A2", "French, English B1, Spanish A2", "Francés, inglés B1, español A2"],
   seeProject: ["Voir le projet", "See the project", "Ver el proyecto"],
   photoHint: ["Afficher la photo en couleurs", "Show the photo in colour", "Mostrar la foto en color"],
   play: ["Jouer ici", "Play here", "Jugar aquí"],
   gameWarning: ["Ce jeu contient des insultes et des blagues crues. Il se joue mieux sur ordinateur, avec du son.", "This game contains insults and crude jokes, in French. It plays best on a computer, with sound.", "Este juego contiene insultos y bromas groseras, en francés. Se juega mejor en ordenador, con sonido."],
   gameStart: ["Lancer le jeu", "Start the game", "Iniciar el juego"],
-  contact: ["CONTACT", "CONTACT", "CONTACTO"],
+  hire: ["ME RECRUTER", "HIRE ME", "CONTRATARME"],
+  whyMe: ["Pourquoi me recruter", "Why hire me", "Por qué contratarme"],
+  story: ["Mon parcours en 6 étapes", "My path in 6 steps", "Mi trayectoria en 6 pasos"],
   cv: ["CV.PDF", "CV.PDF", "CV.PDF"],
   close: ["Fermer", "Close", "Cerrar"],
   tools: ["Outils", "Tools", "Herramientas"],
-  pitch: ["Je conçois des applications métier et j'y intègre de l'IA. Je pilote des agents qui codent, testent et relisent, puis je vérifie chaque livraison.", "I build business apps and add AI to them. I steer agents that code, test and review, then I check every delivery.", "Creo aplicaciones de negocio e integro IA en ellas. Dirijo agentes que programan, prueban y revisan, y luego verifico cada entrega."],
-  user: ["Nom", "Name", "Nombre"],
-  message: ["Message", "Message", "Mensaje"],
-  send: ["Écrire un e-mail", "Write an email", "Escribir un correo"],
-  mailSubject: ["Contact depuis ton portfolio", "Contact from your portfolio", "Contacto desde tu portfolio"],
   cancel: ["ANNULER", "CANCEL", "CANCELAR"],
   next: ["Suite :", "Next:", "Siguiente:"],
   wipe: ["Effacer le dessin", "Erase the drawing", "Borrar el dibujo"],

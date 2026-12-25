@@ -1,0 +1,11 @@
+// Dans la chambre, un objet lié à une page dit d'abord ce qu'il raconte ; on n'entre que si on le demande.
+import { type T } from "./content";
+
+export const tips: Record<string, { title: T; text: T; go: T }> = {
+  books: { title: ["Mes livres", "My books", "Mis libros"], text: ["PHP, C#, SQL, Java, Dart… Chaque outil est relié aux projets où je l'ai utilisé.", "PHP, C#, SQL, Java, Dart… Every tool is linked to the projects where I used it.", "PHP, C#, SQL, Java, Dart… Cada herramienta está unida a los proyectos donde la usé."], go: ["Voir mes compétences", "See my skills", "Ver mis habilidades"] },
+  hackathon: { title: "AI First × 42 Paris", text: ["Un hackathon en équipe. J'y ai présenté au micro une IA qui aide à lire des CV.", "A team hackathon. I presented, on stage, an AI that helps read CVs.", "Un hackathon en equipo. Presenté al micrófono una IA que ayuda a leer CV."], go: ["Voir l'événement", "See the event", "Ver el evento"] },
+  advent: { title: ["L'Avent-ure Anime", "Anime advent calendar", "Calendario de Adviento anime"], text: ["Mon calendrier de l'Avent en ligne : un anime par case, publié par un robot.", "My online advent calendar: one anime per box, published by a robot.", "Mi calendario de Adviento en línea: un anime por casilla, publicado por un robot."], go: ["Voir l'événement", "See the event", "Ver el evento"] },
+  phone: { title: ["Un appel ?", "A call?", "¿Una llamada?"], text: ["Je cherche une alternance, et je suis disponible tout de suite.", "I am looking for a work-study contract, and I am available now.", "Busco un contrato de formación dual y estoy disponible ya."], go: ["Me recruter", "Hire me", "Contratarme"] },
+  player: { title: "TRACKSTAR", text: ["Une appli mobile qui recommande des musiques selon tes swipes, même sans Internet.", "A mobile app that recommends music from your swipes, even offline.", "Una app móvil que recomienda música según tus swipes, incluso sin Internet."], go: ["L'essayer", "Try it", "Probarla"] },
+  arcade: { title: "MODO RUSH", text: ["Un jeu que j'ai conçu et livré en 1 h 45, pendant une game jam.", "A game I designed and shipped in 1 h 45, during a game jam.", "Un juego que diseñé y entregué en 1 h 45, durante una game jam."], go: ["Voir le jeu", "See the game", "Ver el juego"] },
+};
