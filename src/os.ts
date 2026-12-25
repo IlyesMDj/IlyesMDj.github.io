@@ -450,6 +450,12 @@ export function createOs(root: HTMLElement) {
   return {
     has: (id: string) => Object.hasOwn(specs, id),
     open,
+    /** Visite guidée : plus de fenêtres pour rire. */
+    quiet() {
+      desk.jokes = false;
+      save();
+      for (const el of [...windows.keys()]) if (el.matches(".joke")) remove(el);
+    },
     /** Retour ou Suivant du navigateur : montre ce que dit l'adresse. */
     route(id: string) {
       if (id !== "os") return open(id);

@@ -4,6 +4,7 @@ import "@fontsource/dotgothic16/latin-400.css";
 import "@fontsource/dotgothic16/latin-ext-400.css";
 import "./style.css";
 import { gsap } from "gsap";
+import { createHelp } from "./help";
 import { applyLang, currentLang, initialLang, type Lang } from "./i18n";
 import { calm, toggleMotion } from "./motion";
 import { createOs } from "./os";
@@ -71,6 +72,7 @@ new ResizeObserver(() => {
 const keys = room ? [...room.keyboard.keys.values()] : [];
 const press = (key = gsap.utils.random(keys)) => key && room!.press(key);
 addEventListener("keydown", (e) => {
+  if (help.isOpen()) return;
   const k = room?.keyboard.keys.get(e.code);
   if (k && !e.repeat && view === "desk") press(k);
   if (e.key === "Enter" && document.activeElement === document.body) enter();
@@ -167,6 +169,16 @@ $<HTMLButtonElement>("#hire").addEventListener("click", () => {
   play("phone");
   if (view === "os") os.open("contact");
   else enter("contact");
+});
+
+// L'aide et la page simple passent par-dessus tout le reste.
+const help = createHelp({
+  tour() {
+    os.quiet();
+    if (view === "os") os.open("profile");
+    else enter("profile");
+  },
+  changed: () => hideTip(),
 });
 
 // La bulle d'un objet : ce qu'il raconte, et un bouton pour ouvrir sa page.
@@ -266,7 +278,7 @@ if (room) {
   let wait = 0;
   gsap.ticker.add((time, delta) => {
     wait += delta;
-    if (view !== "desk" || wait < 1000 / 80) return;
+    if (view !== "desk" || help.isOpen() || wait < 1000 / 80) return;
     hover();
     flushScreen();
     room!.frame(time, Math.min(wait, 100) / 1000, calm);
@@ -306,6 +318,7 @@ function animate() {
 animate();
 
 addEventListener("popstate", () => {
+  if (help.route()) return;
   travel?.progress(1);
   const id = location.hash.slice(1);
   if (!id) return leave();
@@ -314,6 +327,7 @@ addEventListener("popstate", () => {
   else enter(id === "os" ? "" : id);
 });
 
+help.route();
 const hash = location.hash.slice(1);
 if (hash === "os" || os.has(hash)) {
   intro?.progress(1);

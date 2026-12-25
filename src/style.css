@@ -84,15 +84,16 @@ body {
   .taskbar .primary::before { display: none; }
   .taskbar #sound { grid-column: 4; grid-row: 2; margin: 0; }
   .taskbar #motion { grid-column: 5; grid-row: 2; margin: 0; font-size: 10px; white-space: normal; }
-  .langs { grid-column: 1 / 4; }
+  .langs { grid-column: 1 / 3; }
+  .taskbar #help { grid-column: 3; grid-row: 2; }
   #clock { display: none; }
-  .taskbar .langs button { width: 48px; }
+  .taskbar .langs button { width: 33.33%; }
   #clock { align-self: center; }
 }
 .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
 
-@media (min-width: 761px) and (max-width: 1150px) { .taskbar a, .taskbar button { padding: 0 9px; font-size: 13px; } }
-@media (min-width: 761px) and (max-width: 1000px) { .taskbar a, .taskbar button { padding: 0 6px; font-size: 12px; } .taskbar .primary { padding: 0 10px; font-size: 14px; } .taskbar .langs button { width: 34px; } #clock { display: none; } }
+@media (min-width: 761px) and (max-width: 1420px) { .taskbar a, .taskbar button { padding: 0 9px; font-size: 13px; } }
+@media (min-width: 761px) and (max-width: 1220px) { .taskbar a, .taskbar button { padding: 0 6px; font-size: 12px; } .taskbar .primary { padding: 0 10px; font-size: 14px; } .taskbar .langs button { width: 34px; } #clock { display: none; } }
 
 /* Dessins 2D qui jaillissent de la chambre 3D */
 #fx { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
@@ -252,6 +253,116 @@ body {
 .tip-go { min-height: 44px; border: 0; background: #fff; color: #00f; font: 400 16px var(--pixel); cursor: inherit; }
 @media (hover: hover) { .tip-go:hover { background: #000; color: #fff; } }
 .tip :focus-visible { outline: 3px solid #8280ff; }
+
+/* Aide : message d'accueil, panneau et page simple */
+.hello { position: absolute; z-index: 1; left: 50%; bottom: 18px; translate: -50% 0; width: max-content; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border: 3px solid #000; background: #fff; color: #000; font: 400 19px/1.25 "DotGothic16", monospace; }
+.hello[hidden] { display: none; }
+.hello button:not(.x) { min-height: 44px; padding: 4px 16px; border: 0; background: #00f; color: #fff; font: 400 15px/1.2 var(--pixel); cursor: inherit; }
+.hello button + button:not(.x) { background: #000; }
+.hello .x { flex: none; width: 44px; height: 44px; }
+.hello .x span::before, .hello .x span::after { left: 11px; top: 20px; }
+@media (hover: hover) { .hello button:not(.x):hover { background: #8280ff; color: #000; } }
+dialog.help { width: min(760px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 3px solid #fff; outline: 3px solid #000; background: #00f; color: #fff; font: 400 20px/1.4 "DotGothic16", monospace; cursor: inherit; }
+dialog::backdrop { background: rgb(0 0 0 / 0.72); }
+.help-box { display: grid; gap: 18px; padding-bottom: 22px; }
+.help-box > * { margin: 0 22px; }
+.help-box .tip-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0; padding-left: 22px; background: #fff; color: #00f; font: 700 20px/1.1 var(--pixel); }
+.help-box .x { width: 48px; height: 48px; }
+.help-box .x span::before, .help-box .x span::after { left: 13px; top: 22px; }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.ways > div { display: grid; gap: 10px; align-content: start; }
+.ways button { min-height: 64px; padding: 8px 16px; border: 3px solid #fff; background: #fff; color: #00f; font: 400 17px/1.2 var(--pixel); cursor: inherit; }
+@media (hover: hover) { .ways button:hover { background: #000; color: #fff; } }
+.help-box h2 { font: 400 17px var(--pixel); }
+.help-box dl { display: grid; grid-template-columns: 200px 1fr; gap: 8px 16px; }
+.help-box dt { padding-left: 10px; border-left: 6px solid #fff; }
+.help-box dd { margin: 0; }
+.help :focus-visible { outline: 3px solid #8280ff; }
+
+/* Page simple : la chambre la nuit, sans rien à comprendre. Tout est en em pour suivre « Agrandir le texte ». */
+dialog.simple { --night: #0c0e2b; --dusk: #171a45; --text: #e8e6ff; --soft: #b3b1e0; --lamp: #ff8fd0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--night); color: var(--text); font: 400 18px/1.6 "Segoe UI", system-ui, sans-serif; cursor: auto; overscroll-behavior: contain; scrollbar-color: #4a4c8f var(--night); }
+.simple.big { font-size: 23px; }
+.simple :is(h2, h3, h4, p, ul, ol, dl, dd) { margin: 0; padding: 0; }
+.simple :is(ul, ol) { list-style: none; }
+.simple :is(button, .acts a) { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 22px; border: 2px solid #6e6cc4; border-radius: 4px; background: rgb(12 14 43 / 0.6); color: var(--text); font: inherit; font-weight: 600; line-height: 1.25; text-decoration: none; cursor: pointer; transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+.simple .acts .main { border-color: var(--lamp); background: var(--lamp); color: #1c0a2b; }
+@media (hover: hover) { .simple :is(button, .acts a):hover { border-color: #fff; background: #fff; color: var(--night); } }
+.simple :focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+.simple-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 24px; background: var(--night); }
+.simple-top nav { display: flex; gap: 4px; }
+.simple .simple-top button { min-height: 44px; padding: 6px 16px; font-size: 16px; }
+.simple .simple-top nav button { border-color: transparent; background: none; color: var(--soft); }
+@media (hover: hover) { .simple .simple-top nav button:hover { color: #fff; } }
+.simple header { position: relative; display: grid; align-items: end; min-height: min(620px, 78dvh); }
+.simple .room { position: absolute; top: 0; right: 0; width: min(74%, 1300px); height: 100%; object-fit: cover; object-position: 60% 40%; mask-image: linear-gradient(#000 62%, transparent), linear-gradient(90deg, transparent 3%, #000 34%); mask-composite: intersect; }
+dialog.simple:focus { outline: 0; }
+.hero, .simple article { width: min(1080px, 100% - 48px); margin-inline: auto; }
+.hero { position: relative; z-index: 1; display: grid; justify-items: start; gap: 16px; padding: 40px 0 36px; }
+.hero > * { max-width: 460px; }
+.hero > img { width: 144px; height: auto; border: 3px solid var(--text); }
+.simple h2 { font: 700 clamp(30px, 2.7em, 52px)/1 var(--pixel); color: #fff; }
+.hero p { font-size: 1.15em; line-height: 1.5; }
+.simple h3 { font: 700 1.45em/1.15 var(--pixel); color: #fff; text-wrap: balance; }
+.simple h4 { font-size: 1.15em; line-height: 1.3; color: #fff; }
+.simple .acts { display: flex; flex-wrap: wrap; gap: 12px; font-size: 1em; }
+.simple article { display: grid; gap: 88px; padding: 56px 0 72px; }
+.simple section { display: grid; gap: 28px; align-content: start; scroll-margin-top: 92px; }
+.simple .want { grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: start; }
+.want > div { display: grid; gap: 14px; }
+.want > div p { font-size: 1.15em; }
+.want dl > div { display: grid; grid-template-columns: 8.5em 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid #3a3d7a; }
+.want dl > div:last-child { border-bottom: 1px solid #3a3d7a; }
+.simple dt { color: var(--lamp); font-weight: 600; }
+.able { display: grid; grid-template-columns: repeat(6, 1fr); gap: 36px 40px; }
+.able li { grid-column: span 2; display: grid; grid-template-columns: 64px 1fr; gap: 4px 18px; align-content: start; }
+.able li:nth-child(-n + 2) { grid-column: span 3; }
+.able img { grid-row: span 2; image-rendering: pixelated; }
+.able b { color: #fff; font-size: 1.1em; line-height: 1.3; }
+.able span { color: var(--soft); }
+.works { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.made { display: grid; grid-template-columns: 148px 1fr; background: var(--dusk); }
+.made > img { width: 148px; height: 100%; object-fit: contain; background: #00f; }
+.made > div { display: grid; gap: 8px; align-content: center; padding: 22px 24px; }
+.made p { color: var(--soft); line-height: 1.5; }
+.past { display: grid; grid-template-columns: 1.3fr 1fr; gap: 64px; }
+.past li { position: relative; padding: 0 0 26px 28px; }
+.past li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 12px; height: 12px; background: var(--lamp); }
+.past li:not(:last-child)::after { content: ""; position: absolute; left: 5px; top: calc(0.45em + 20px); bottom: -2px; width: 2px; background: #3a3d7a; }
+.simple .when { color: var(--soft); font-size: 0.94em; }
+.simple .reach { gap: 18px; padding: 48px; background: linear-gradient(120deg, #2a1f63, #5b2a74); }
+.simple .address { font-size: 1.6em; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.simple .address a { color: #fff; text-underline-offset: 0.2em; }
+@media (max-width: 900px) {
+  .simple .want, .past, .works { grid-template-columns: 1fr; }
+  .simple .want { gap: 28px; }
+  .simple .room { width: 100%; }
+  .simple header { min-height: 0; }
+  .hero { padding-top: 400px; }
+  .simple .room { height: 520px; }
+  .past { gap: 72px; }
+  .able li, .able li:nth-child(-n + 2) { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .hello { top: 10px; bottom: auto; width: calc(100% - 24px); display: grid; grid-template-columns: 1fr auto; padding: 8px 8px 10px 14px; font-size: 18px; }
+  .hello .x { grid-area: 1 / 2; }
+  .ways, .help-box dl { grid-template-columns: 1fr; }
+  .help-box dl { gap: 2px; }
+  .help-box dd { margin: 0 0 10px 16px; }
+  .simple-top nav { display: none; }
+  .simple .simple-top { padding: 8px 12px; }
+  .simple .simple-top button { padding: 6px 12px; font-size: 15px; }
+  .hero, .simple article { width: calc(100% - 36px); }
+  .simple header { min-height: 0; }
+  .simple .room { width: 100%; height: 320px; object-position: 36% 40%; mask-image: linear-gradient(#000 55%, transparent); }
+  .hero { padding: 250px 0 20px; }
+  .hero > img { width: 112px; }
+  .simple article { gap: 64px; padding-top: 36px; }
+  .want dl > div { grid-template-columns: 1fr; gap: 0; }
+  .made { grid-template-columns: 96px 1fr; }
+  .made > img { width: 96px; }
+  .made > div { padding: 16px; }
+  .simple .reach { padding: 28px 20px; }
+}
 
 /* Profil : trois réponses, puis le parcours */
 .brief { display: grid; grid-template-columns: 132px 1fr; gap: 10px 16px; line-height: 1.35; }
