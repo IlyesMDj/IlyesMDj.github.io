@@ -122,7 +122,7 @@ function enter(target = "") {
 function leave() {
   if (view === "desk" || travel?.isActive()) return;
   unhush();
-  history.replaceState(null, "", location.pathname);
+  if (location.hash) history.pushState(null, "", location.pathname);
   if (calm || !room) {
     show("desk");
     room?.resize();
@@ -265,6 +265,15 @@ function animate() {
   gsap.to({}, { duration: 1.5, repeat: -1, delay: 4.5, onRepeat: burst });
 }
 animate();
+
+addEventListener("popstate", () => {
+  travel?.progress(1);
+  const id = location.hash.slice(1);
+  if (!id) return leave();
+  if (id !== "os" && !os.has(id)) return;
+  if (view === "os") os.route(id);
+  else enter(id === "os" ? "" : id);
+});
 
 const hash = location.hash.slice(1);
 if (hash === "os" || os.has(hash)) {

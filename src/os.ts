@@ -176,7 +176,7 @@ export function createOs(root: HTMLElement) {
 
   /** Une seule fenêtre à la fois : ouvrir la suivante range la précédente. */
   function open(id: string) {
-    if (!specs[id]) return;
+    if (!Object.hasOwn(specs, id)) return;
     let el = main.get(id);
     if (!el) {
       for (const old of main.values()) remove(old);
@@ -189,8 +189,13 @@ export function createOs(root: HTMLElement) {
     }
     el.style.zIndex = String(++z);
     el.focus({ preventScroll: true });
-    history.replaceState(null, "", `#${id}`);
+    point(id);
     mark();
+  }
+
+  /** Une étape d'historique par fenêtre, pour que le bouton Retour les parcoure. */
+  function point(id: string) {
+    if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
   }
 
   function remove(el: HTMLElement) {
@@ -222,7 +227,7 @@ export function createOs(root: HTMLElement) {
     const { back } = links[windows.get(el)!.id];
     if (back) return open(back);
     remove(el);
-    history.replaceState(null, "", "#os");
+    point("os");
     mark();
     icons.querySelector<HTMLElement>("[data-icon]")!.focus({ preventScroll: true });
   }
@@ -460,12 +465,23 @@ export function createOs(root: HTMLElement) {
 
   let started = false;
   return {
-    has: (id: string) => id in specs,
+    has: (id: string) => Object.hasOwn(specs, id),
     open,
+    /** Retour ou Suivant du navigateur : montre ce que dit l'adresse. */
+    route(id: string) {
+      if (id !== "os") return open(id);
+      for (const el of main.values()) remove(el);
+      mark();
+      icons.querySelector<HTMLElement>("[data-icon]")!.focus({ preventScroll: true });
+    },
     start(target = "") {
       arrange();
+      // De retour dans le bureau, l'adresse reprend celle de la fenêtre restée ouverte.
+      if (started && !target) point([...main.keys()][0] ?? "os");
       if (!started) startJokes();
-      if (!started || target) gsap.delayedCall(calm || started ? 0 : 0.55, () => open(target || "profile"));
+      if (!started || target) gsap.delayedCall(calm || started ? 0 : 0.55, () => {
+        if (!root.hidden) open(target || "profile");
+      });
       started = true;
     },
   };

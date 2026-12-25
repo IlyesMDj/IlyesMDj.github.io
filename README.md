@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-`npm run build` vérifie les types et crée le site dans `dist/`. Chaque push sur `main` le publie avec GitHub Actions.
+`npm run build` vérifie les types et crée le site dans `dist/`. Envoyer du code sur GitHub ne publie pas le site : il part du PC, avec `npx netlify-cli deploy --prod --no-build --dir dist`.
 
 ## Où changer quoi
 
