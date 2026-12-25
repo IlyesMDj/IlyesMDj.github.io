@@ -13,13 +13,13 @@ const glyphs: Record<string, string[]> = {
   I: same("###", 11),
 };
 
-const CELL = 11.2;
+export const CELL = 11.2;
 const ORIGIN = { x: 135, y: 140 };
-const AREA = { x: 60, y: 90, w: 1080, h: 330 };
-const BOX = { x: 112, y: 116, w: 971, h: 188 };
+export const AREA = { x: 60, y: 90, w: 1080, h: 330 };
+export const BOX = { x: 112, y: 116, w: 971, h: 188 };
 const LAYERS = 34;
 
-type Cell = { x: number; y: number; delay: number; fromX: number; fromY: number };
+export type Cell = { x: number; y: number; delay: number; fromX: number; fromY: number };
 
 function buildCells() {
   const cells: Cell[] = [];
@@ -45,7 +45,8 @@ function buildCells() {
 }
 
 /** Titre en pixels : les cellules sortent de l'écran, puis laissent une traînée vers le point de fuite. */
-export function createTitle(canvas: HTMLCanvasElement, stage: SVGSVGElement) {
+export function createTitle() {
+  const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d")!;
   const cells = buildCells();
   const dust = Array.from({ length: 5200 }, () => {
@@ -56,27 +57,15 @@ export function createTitle(canvas: HTMLCanvasElement, stage: SVGSVGElement) {
   }).filter((d) => d.x > 350 && d.x < 868 && d.y > 150);
   const state = { build: 0, trail: 0, box: 0, vx: 600, vy: 372 };
   const layer = document.createElement("canvas");
-  let scale = 1;
-
-  function resize() {
-    const m = stage.getScreenCTM()!;
-    const host = canvas.parentElement!.getBoundingClientRect();
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    canvas.style.left = `${AREA.x * m.a + m.e - host.left}px`;
-    canvas.style.top = `${AREA.y * m.d + m.f - host.top}px`;
-    canvas.style.width = `${AREA.w * m.a}px`;
-    canvas.style.height = `${AREA.h * m.d}px`;
-    scale = m.a * ratio;
-    canvas.width = layer.width = Math.round(AREA.w * scale);
-    canvas.height = layer.height = Math.round(AREA.h * scale);
-    const l = layer.getContext("2d")!;
-    l.setTransform(scale, 0, 0, scale, -AREA.x * scale, -AREA.y * scale);
-    l.fillStyle = "#fff";
-    for (const c of cells) l.fillRect(c.x, c.y, CELL + 0.4, CELL + 0.4);
-    l.fillStyle = "#0000ff";
-    for (const c of cells) l.fillRect(c.x, c.y, 1.7, CELL + 0.4);
-    draw();
-  }
+  const scale = 1;
+  canvas.width = layer.width = AREA.w;
+  canvas.height = layer.height = AREA.h;
+  const l = layer.getContext("2d")!;
+  l.translate(-AREA.x, -AREA.y);
+  l.fillStyle = "#fff";
+  for (const c of cells) l.fillRect(c.x, c.y, CELL + 0.4, CELL + 0.4);
+  l.fillStyle = "#0000ff";
+  for (const c of cells) l.fillRect(c.x, c.y, 1.7, CELL + 0.4);
 
   function draw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -132,5 +121,5 @@ export function createTitle(canvas: HTMLCanvasElement, stage: SVGSVGElement) {
     }
   }
 
-  return { state, draw, resize };
+  return { canvas, state, draw, cells };
 }

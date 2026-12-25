@@ -3,7 +3,7 @@ import { gsap } from "gsap";
 import { tr, type T } from "./content";
 import { currentLang } from "./i18n";
 import { calm } from "./motion";
-import { pixels } from "./room";
+import { pixels } from "./pixels";
 
 const sprites = {
   heart: ["##.##", "#####", "#####", ".###.", "..#.."],
@@ -37,39 +37,27 @@ const reactions: Record<string, Reaction> = {
   "poster-foot": { sprite: "star", n: 8, words: [["BUT !", "GOAL!", "¡GOL!"]] },
 };
 
-let audio: AudioContext | null = null;
-function tune() {
-  audio ??= new AudioContext();
-  [0, 4, 7, 12, 9, 7, 4, 7].forEach((semi, i) => {
-    const osc = audio!.createOscillator(), gain = audio!.createGain(), at = audio!.currentTime + i * 0.15;
-    osc.type = "square";
-    osc.frequency.value = 262 * 2 ** (semi / 12);
-    gain.gain.setValueAtTime(0.04, at);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.14);
-    osc.connect(gain).connect(audio!.destination);
-    osc.start(at);
-    osc.stop(at + 0.15);
-  });
-}
+export type Rect = { left: number; right: number; top: number; bottom: number };
 
-export function createReactions(stage: SVGSVGElement) {
-  const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+/** Dessins 2D posés par-dessus la chambre ; `r` est la place de l'objet à l'écran, en pixels. */
+export function createReactions(host: HTMLElement, party: (on: boolean) => void) {
+  const layer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   layer.id = "fx";
-  stage.append(layer);
+  layer.setAttribute("aria-hidden", "true");
+  host.append(layer);
   const clicks: Record<string, number> = {};
   const add = (html: string) => {
     layer.insertAdjacentHTML("beforeend", html);
     return layer.lastElementChild as SVGGElement;
   };
 
-  return (el: Element, name: string) => {
+  return (r: Rect, name: string) => {
     const { sprite, n, words, count } = reactions[name];
     const nth = (clicks[name] = (clicks[name] ?? 0) + 1);
     // Clics très rapides : on garde un nombre raisonnable de dessins à l'écran.
     while (layer.childElementCount > 60) layer.firstElementChild!.remove();
-    const m = stage.getScreenCTM()!.inverse(), r = el.getBoundingClientRect();
-    const at = (x: number, y: number) => new DOMPoint(x, y).matrixTransform(m);
-    const a = at(Math.max(r.left, 0), Math.max(r.top, 0)), b = at(Math.min(r.right, innerWidth), r.bottom);
+    const width = host.clientWidth;
+    const a = { x: Math.max(r.left, 0), y: Math.max(r.top, 0) }, b = { x: Math.min(r.right, width), y: r.bottom };
     const w = b.x - a.x, y0 = a.y + (b.y - a.y) * 0.4;
     const snap = (v: number) => Math.round(v / 4) * 4;
 
@@ -90,16 +78,14 @@ export function createReactions(stage: SVGSVGElement) {
     const word = count ? `+${nth}` : words && tr(words[(nth - 1) % words.length], currentLang());
     if (word) {
       const node = add(`<g><text class="poster-text" font-size="40" text-anchor="middle" fill="#00f">${word}</text></g>`);
-      const half = word.length * 16, left = at(0, 0).x + half, right = at(innerWidth, 0).x - half;
-      gsap.set(node, { x: Math.min(right, Math.max(left, a.x + w / 2)), y: b.y - a.y > 300 ? a.y + (b.y - a.y) * 0.65 : Math.max(a.y - 12, at(0, 0).y + 90) });
+      const half = word.length * 16, left = half, right = width - half;
+      gsap.set(node, { x: Math.min(right, Math.max(left, a.x + w / 2)), y: b.y - a.y > 300 ? a.y + (b.y - a.y) * 0.65 : Math.max(a.y - 12, 90) });
       if (calm) setTimeout(() => node.remove(), 1800);
       else gsap.timeline({ onComplete: () => node.remove() }).from(node, { scale: 0.2, transformOrigin: "50% 50%", duration: 0.3, ease: "back.out(3)" }).to(node, { y: "-=28", duration: 1.3 }, 0.2).to(node, { opacity: 0, duration: 0.2, ease: "steps(3)" });
     }
-    if (name === "radio") tune();
-    if (name === "cat" || name === "garland") {
-      const on = name === "cat" ? "happy" : "party";
-      el.classList.add(on);
-      setTimeout(() => clicks[name] === nth && el.classList.remove(on), 1800);
+    if (name === "garland") {
+      party(true);
+      setTimeout(() => clicks[name] === nth && party(false), 1800);
     }
   };
 }

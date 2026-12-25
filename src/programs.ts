@@ -2,7 +2,7 @@
 import { jobs, projects, skills, type T } from "./content";
 import { bloom, portrait, scene } from "./drawings";
 import { calm } from "./motion";
-import { pixels } from "./room";
+import { pixels } from "./pixels";
 
 export type Context = { t: (value: T) => string; open: (id: string) => void };
 /** Remplit la fenêtre et renvoie de quoi arrêter ce qui tourne. */

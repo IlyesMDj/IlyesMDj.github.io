@@ -17,31 +17,9 @@ body {
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 #scene { position: relative; height: calc(100svh - var(--bar)); min-height: 420px; overflow: hidden; }
-#world, #stage { width: 100%; height: 100%; display: block; }
-#stage { overflow: visible; }
-#title { position: absolute; pointer-events: none; }
-
-#screen-text text { font: 400 16px var(--pixel); fill: var(--blue); }
-#screen-text .tall { display: none; }
-.poster-title { font: 700 62px var(--pixel); fill: var(--lavender); }
-.poster-small { font: 400 16px var(--pixel); fill: #fff; }
-
-.spark { animation: spark 1.6s steps(3) infinite; }
-@keyframes spark { 0%, 100% { opacity: 0.1; } 45% { opacity: 1; } }
-.star { animation: spark 4s steps(4) infinite; }
-.led { animation: led 1.4s steps(1) infinite; }
-@keyframes led { 50% { opacity: 0.25; } }
-.steam path { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0.7; animation: steam 3.8s ease-in-out infinite; }
-.steam path:nth-child(2) { animation-delay: -1.3s; }
-.steam path:nth-child(3) { animation-delay: -2.6s; }
-@keyframes steam {
-  0% { transform: translateY(14px) scale(0.8, 0.7); opacity: 0; }
-  45% { transform: translateY(0) skewX(9deg); opacity: 0.65; }
-  100% { transform: translateY(-34px) scale(1.25, 1.1) skewX(-10deg); opacity: 0; }
-}
-.swing { transform-box: fill-box; transform-origin: 50% 0; animation: swing 3.2s ease-in-out infinite alternate; }
-.swing.late { animation-duration: 3.9s; }
-@keyframes swing { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
+#world { position: absolute; inset: 0; background: #05071c; }
+#world > canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#world.flat > canvas { object-fit: contain; }
 
 .card { display: none; }
 
@@ -78,15 +56,12 @@ body {
 .taskbar a:active, .taskbar button:active { background: var(--mid); }
 .taskbar :focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-.taskbar #motion { margin-left: auto; border-left: 2px solid color-mix(in srgb, var(--blue), #fff 28%); }
+.taskbar #sound { margin-left: auto; border-left: 2px solid color-mix(in srgb, var(--blue), #fff 28%); }
 .langs { display: flex; align-self: stretch; }
 .taskbar .langs button { padding: 0; width: 48px; }
 #clock { min-width: 72px; padding-inline: 14px; text-align: right; color: #fff; font-size: 16px; }
 
 @media (max-aspect-ratio: 4/5) {
-  #screen-text .wide { display: none; }
-  #screen-text .tall { display: inline; }
-  #screen-text .tall text { font-size: 35px; }
   .card {
     display: block;
     position: absolute;
@@ -107,7 +82,8 @@ body {
   .taskbar a, .taskbar button { min-height: 44px; padding: 0 2px; font-size: 11px; letter-spacing: -0.03em; }
   .taskbar .primary { padding: 0; font-size: 11px; }
   .taskbar .primary::before { display: none; }
-  .taskbar #motion { grid-column: 4 / 6; grid-row: 2; margin: 0; font-size: 10px; white-space: normal; }
+  .taskbar #sound { grid-column: 4; grid-row: 2; margin: 0; }
+  .taskbar #motion { grid-column: 5; grid-row: 2; margin: 0; font-size: 10px; white-space: normal; }
   .langs { grid-column: 1 / 4; }
   #clock { display: none; }
   .taskbar .langs button { width: 48px; }
@@ -115,88 +91,12 @@ body {
 }
 .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
 
-/* Bureau : posters, clavier, souris */
-#zoom { position: absolute; inset: 0; }
-.poster-text { font-family: var(--pixel); }
-.blink { animation: led 1.4s steps(1) infinite; }
-.key.hit path:nth-child(2) { fill: #fff; }
-#desk-mouse, #monitor, #console, #cup, #keyboard { cursor: pointer; }
-#desk-mouse .body { transition: transform 0.12s; }
-#desk-mouse .left-button { transition: transform 0.06s, fill 0.06s; }
-#desk-mouse.down .left-button { fill: var(--mid); transform: translateY(4px); }
-@media (hover: hover) { #desk-mouse:hover .body { transform: translateY(-4px); } }
-.hint { animation: hint 1.2s steps(3) infinite alternate; }
-@keyframes hint { to { transform: translateX(9px); } }
-.hint-text { font: 400 16px var(--pixel); fill: var(--blue); }
-
-.wheel { animation: wheel 0.9s linear infinite; }
-@keyframes wheel { to { stroke-dashoffset: -14; } }
-.mouse-led { animation: glowing 1.6s ease-in-out infinite alternate; }
-@keyframes glowing { from { fill: var(--blue); } to { fill: var(--mid); } }
-.ripples ellipse { transform-box: fill-box; transform-origin: 50% 50%; animation: ripple 2.4s linear infinite; }
-.ripples ellipse + ellipse { animation-delay: -1.2s; }
-@keyframes ripple { from { transform: scale(0.1); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
-
-/* Console : l'obstacle et le saut partagent la même durée pour rester synchronisés */
-#console .body { transition: transform 0.15s; animation: rumble 1.7s linear infinite; }
-@keyframes rumble { 0%, 80%, 88%, 100% { transform: none; } 82% { transform: translateY(2px); } 85% { transform: translateY(-2px); } }
-@media (hover: hover) { #console:hover { translate: 0 -5px; } }
-.obstacle { animation: obstacle 1.7s linear infinite; }
-@keyframes obstacle { to { transform: translateX(-120px); } }
-.runner { animation: jump 1.7s linear infinite; }
-@keyframes jump { 0%, 44%, 82%, 100% { transform: none; } 52% { transform: translateY(-20px); } 63% { transform: translateY(-30px); } 74% { transform: translateY(-20px); } }
-.cloud { animation: obstacle 5s linear infinite; }
-.btn-a { animation: press-a 1.7s steps(1) infinite; }
-@keyframes press-a { 0%, 54%, 100% { fill: var(--blue); } 42% { fill: #fff; } }
-.btn-b { animation: press-a 3.4s steps(1) -0.6s infinite; }
-.pad { transform-box: fill-box; transform-origin: 50% 50%; animation: pad 2.3s steps(1) infinite; }
-@keyframes pad { 0%, 40%, 70%, 100% { transform: none; } 30% { transform: rotate(6deg); } 60% { transform: rotate(-6deg); } }
-
 @media (min-width: 761px) and (max-width: 1150px) { .taskbar a, .taskbar button { padding: 0 9px; font-size: 13px; } }
 
-/* Chambre */
-#world [data-open], .toy, .tap { cursor: pointer; }
-@media (hover: hover) { #world [data-open]:hover, .toy:hover { translate: 0 -5px; } #world [data-open]:hover .book { transform: translateY(calc(var(--i) * -3px)); } }
-.book { transition: transform 0.25s steps(5); }
-.badge { transform-box: fill-box; }
-.chat { animation: chat 3s steps(6) infinite; }
-@keyframes chat { 50% { transform: translateY(-6px); } }
-
-.leaf, .cone, .eyes, .eq { transform-box: fill-box; }
-.leaf { transform-origin: 50% 100%; animation: sway 4s ease-in-out calc(var(--i) * -0.9s) infinite alternate; }
-@keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
-.tail-a, .tail-b { animation: tail 1.4s steps(1) infinite; }
-.tail-b { animation-delay: -0.7s; }
-@keyframes tail { 50% { opacity: 0; } }
-.eyes { transform-origin: 50% 100%; animation: eyes 4.5s steps(1) infinite; }
-@keyframes eyes { 95% { transform: scaleY(0.34); } }
-.smile, .happy .eyes, .comet { opacity: 0; }
-.happy .smile { opacity: 1; }
-.party .bulb { animation-duration: 0.3s; }
-#fx { pointer-events: none; }
+/* Dessins 2D qui jaillissent de la chambre 3D */
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
 #fx path, #fx text { stroke: #fff; stroke-width: 8px; paint-order: stroke; }
-.aliens { animation: aliens 3s steps(6) infinite alternate; }
-@keyframes aliens { to { transform: translateX(24px); } }
-.ship { animation: ship 2.4s ease-in-out infinite alternate; }
-@keyframes ship { from { transform: translateX(-52px); } to { transform: translateX(60px); } }
-.shot-up { animation: shot-up 1s linear infinite; }
-@keyframes shot-up { to { transform: translateY(-96px); } }
-.eq { transform-origin: 50% 100%; animation: eq 0.9s steps(5) calc(var(--i) * -0.37s) infinite alternate; }
-@keyframes eq { from { transform: scaleY(0.15); } to { transform: scaleY(1); } }
-.cone { transform-origin: 50% 50%; animation: cone 0.45s steps(2) infinite alternate; }
-@keyframes cone { to { transform: scale(1.12); } }
-.note { animation: note 3s linear infinite; }
-.note.late { animation-delay: -1.5s; }
-@keyframes note { 0% { transform: translateY(44px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(12px, -44px); opacity: 0; } }
-.blob { animation: blob 6s ease-in-out calc(var(--i) * -2.1s) infinite alternate; }
-@keyframes blob { to { transform: translateY(-108px); } }
-.bulb { animation: bulb 1.8s steps(1) calc(var(--i) * -0.6s) infinite; }
-@keyframes bulb { 66% { opacity: 0.35; } }
-.flake { animation: flake calc(7s + var(--i) * 0.4s) linear calc(var(--i) * -1.7s) infinite; }
-@keyframes flake { to { transform: translate(-28px, 540px); } }
-
-/* Décor en pause pendant le zoom et derrière le système */
-.travel #world * { animation-play-state: paused; }
+.poster-text { font-family: var(--pixel); }
 
 /* Système */
 #os { position: absolute; inset: 0 0 auto; height: calc(100svh - var(--bar)); overflow: hidden; background: #000; font: 400 20px/1.5 "DotGothic16", monospace; }
@@ -509,3 +409,7 @@ body {
   .win .sites li { grid-template-columns: 1fr 140px; }
   .scaffold { display: none; }
 }
+
+/* Netlify pose son badge en bas à droite : on lui laisse sa place, seulement s'il est là. */
+@media (min-width: 1100px) { :root:has(script[data-nf-variant]) .taskbar { padding-right: 192px; } }
+@media (max-width: 760px) { :root:has(script[data-nf-variant]) { --bar: 166px; } :root:has(script[data-nf-variant]) .taskbar { padding-bottom: 50px; } }

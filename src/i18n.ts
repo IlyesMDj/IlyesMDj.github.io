@@ -12,8 +12,10 @@ const fr = {
   enter: "Entrer",
   leave: "Bureau",
   motion: "Animations",
+  sound: "Son",
   motionOff: "Activer les animations",
   hint: ["CLIQUE", "SUR LA SOURIS"],
+  postit: ["NE PAS", "ÉTEINDRE !"],
   screenRole: ["DÉVELOPPEUR", "FULL STACK"],
   screenSkills: ["WEB & MOBILE", "INTÉGRATION IA", "CLOUD"],
   screenStatus: ["EN RECHERCHE D'ALTERNANCE", "DISPONIBLE IMMÉDIATEMENT"],
@@ -32,8 +34,10 @@ const texts: Record<Lang, typeof fr> = {
     enter: "Enter",
     leave: "Desk",
     motion: "Animations",
+    sound: "Sound",
     motionOff: "Turn on animations",
     hint: ["CLICK", "THE MOUSE"],
+    postit: ["DO NOT", "TURN OFF!"],
     screenRole: ["FULL STACK", "DEVELOPER"],
     screenSkills: ["WEB & MOBILE", "AI INTEGRATION", "CLOUD"],
     screenStatus: ["LOOKING FOR A WORK-STUDY JOB", "AVAILABLE NOW"],
@@ -49,8 +53,10 @@ const texts: Record<Lang, typeof fr> = {
     enter: "Entrar",
     leave: "Escritorio",
     motion: "Animaciones",
+    sound: "Sonido",
     motionOff: "Activar animaciones",
     hint: ["HAZ CLIC", "EN EL RATÓN"],
+    postit: ["¡NO", "APAGAR!"],
     screenRole: ["DESARROLLADOR", "FULL STACK"],
     screenSkills: ["WEB Y MÓVIL", "INTEGRACIÓN IA", "CLOUD"],
     screenStatus: ["BUSCO FORMACIÓN DUAL", "DISPONIBLE AHORA MISMO"],
@@ -64,6 +70,8 @@ export function initialLang(): Lang {
 
 let current: Lang = "fr";
 export const currentLang = () => current;
+/** Textes dessinés dans la chambre : écran, bulle, papier collé. */
+export const currentTexts = () => texts[current];
 
 /** Remplit les textes marqués data-i18n dans une partie de la page. */
 function fillTexts(root: ParentNode) {
@@ -82,10 +90,6 @@ export function applyLang(lang: Lang) {
   document
     .querySelectorAll<HTMLElement>("[data-i18n-label]")
     .forEach((el) => el.setAttribute("aria-label", t[el.dataset.i18nLabel as "role"]));
-  document.querySelectorAll<SVGTSpanElement>("[data-line]").forEach((el) => {
-    const [key, index] = el.dataset.line!.split(".");
-    el.textContent = t[key as "screenRole"][Number(index)] ?? "";
-  });
   document
     .querySelectorAll<HTMLElement>("[data-lang]")
     .forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.lang === lang)));
