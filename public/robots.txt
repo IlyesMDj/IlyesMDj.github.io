@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://ilyes-medjdoub.netlify.app/sitemap.xml

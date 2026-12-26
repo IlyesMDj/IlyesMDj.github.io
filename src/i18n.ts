@@ -2,7 +2,7 @@ export const langs = ["fr", "en", "es"] as const;
 export type Lang = (typeof langs)[number];
 
 const fr = {
-  title: "Ilyés Medjdoub, développeur full stack web & mobile",
+  title: "Ilyés Medjdoub, développeur full stack web & mobile en alternance",
   nav: "Liens principaux",
   lang: "Langue",
   cv: "Mon CV",
@@ -72,8 +72,9 @@ const texts: Record<Lang, typeof fr> = {
   },
 };
 
+/** Français par défaut : le robot de Google navigue en anglais et indexerait sinon l'accueil dans cette langue. */
 export function initialLang(): Lang {
-  const wanted = [localStorage.getItem("lang"), navigator.language.slice(0, 2)];
+  const wanted = [new URLSearchParams(location.search).get("lang"), localStorage.getItem("lang")];
   return langs.find((l) => l === wanted[0]) ?? langs.find((l) => l === wanted[1]) ?? "fr";
 }
 
