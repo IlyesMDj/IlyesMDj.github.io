@@ -150,6 +150,20 @@ function leave() {
     .to(screen.state, { trail: 1, box: 1, words: 1, duration: 0.7, ease: "power2.out", onUpdate: drawScreen }, "-=0.3");
 }
 
+// Sur téléphone, la barre ne garde que l'essentiel ; le reste s'ouvre au-dessus.
+const menuButton = $<HTMLButtonElement>("#menu");
+const openMenu = (on: boolean) => {
+  menuButton.setAttribute("aria-expanded", String(on));
+  document.body.toggleAttribute("data-menu", on);
+};
+document.addEventListener("click", (e) => openMenu((e.target as Element).closest("#menu") !== null && !document.body.hasAttribute("data-menu")));
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !document.body.hasAttribute("data-menu")) return;
+  e.stopImmediatePropagation();
+  openMenu(false);
+  menuButton.focus();
+}, { capture: true });
+
 const motionButton = $<HTMLButtonElement>("#motion");
 motionButton.setAttribute("aria-pressed", String(!calm));
 motionButton.addEventListener("click", toggleMotion);

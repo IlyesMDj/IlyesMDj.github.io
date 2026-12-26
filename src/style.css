@@ -65,35 +65,44 @@ body {
   .card {
     display: block;
     position: absolute;
-    inset: auto 16px 24px;
+    inset: auto 12px 12px;
     max-width: 560px;
     margin-inline: auto;
     border: 3px solid #fff;
     outline: 3px solid var(--ink);
     background: var(--blue);
   }
-  .card-bar { display: flex; justify-content: space-between; padding: 4px 10px; background: #fff; color: var(--blue); font-size: 15px; }
+  .card-bar { display: none; }
+  /* À la première visite, le message d'accueil prend cette place. */
+  #scene:has(.hello:not([hidden])) .card { display: none; }
   .card-body { display: grid; gap: 6px; padding: 14px; font: 600 15px/1.4 "DotGothic16", sans-serif; }
   .card-name { font: 700 22px/1.1 var(--pixel); }
 }
-@media (max-width: 760px) {
-  :root { --bar: 116px; }
-  .taskbar { display: grid; grid-template-columns: repeat(5, 1fr); }
-  .taskbar a, .taskbar button { min-height: 44px; padding: 0 2px; font-size: 11px; letter-spacing: -0.03em; }
-  .taskbar .primary { padding: 0; font-size: 11px; }
-  .taskbar .primary::before { display: none; }
-  .taskbar #sound { grid-column: 4; grid-row: 2; margin: 0; }
-  .taskbar #motion { grid-column: 5; grid-row: 2; margin: 0; font-size: 10px; white-space: normal; }
-  .langs { grid-column: 1 / 3; }
-  .taskbar #help { grid-column: 3; grid-row: 2; }
-  #clock { display: none; }
-  .taskbar .langs button { width: 33.33%; }
-  #clock { align-self: center; }
+.taskbar .more { display: contents; }
+.taskbar #menu { display: none; }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  :root { --bar: calc(62px + env(safe-area-inset-bottom)); }
+  #scene { min-height: 0; }
+  .taskbar { height: var(--bar); min-height: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .taskbar .primary, .taskbar #menu { flex: 1; display: inline-flex; padding: 0 8px; font-size: 16px; }
+  .taskbar .primary::before { width: 12px; height: 12px; margin-right: 8px; }
+  .taskbar .primary { flex: 1.3; }
+  .taskbar #menu { border-right: 0; }
+  .taskbar #menu[aria-expanded="true"] { background: #fff; color: var(--blue); }
+  .taskbar .more { display: none; }
+  [data-menu] .taskbar .more { position: absolute; z-index: 5; left: 0; right: 0; bottom: 100%; max-height: calc(100svh - var(--bar)); overflow: auto; display: grid; grid-template-columns: 1fr 1fr; background: #00000c; border-top: 3px solid #fff; border-bottom: 3px solid #fff; }
+  .taskbar .more > :is(a, button) { min-height: 56px; padding: 0 10px; border: 0; border-bottom: 2px solid #34347a; font-size: 16px; }
+  .taskbar .more > :nth-child(odd) { border-right: 2px solid #34347a; }
+  .taskbar .more #hire { order: -1; grid-column: 1 / -1; border-right: 0; background: #fff; color: var(--blue); }
+  .taskbar #sound { margin: 0; }
+  .langs { grid-column: 1 / -1; }
+  .taskbar .langs button { flex: 1; width: auto; min-height: 56px; font-size: 16px; }
+  .taskbar #clock { display: none; }
 }
 .calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
 
-@media (min-width: 761px) and (max-width: 1420px) { .taskbar a, .taskbar button { padding: 0 9px; font-size: 13px; } }
-@media (min-width: 761px) and (max-width: 1220px) { .taskbar a, .taskbar button { padding: 0 6px; font-size: 12px; } .taskbar .primary { padding: 0 10px; font-size: 14px; } .taskbar .langs button { width: 34px; } #clock { display: none; } }
+@media (min-width: 761px) and (min-height: 501px) and (max-width: 1420px) { .taskbar a, .taskbar button { padding: 0 9px; font-size: 13px; } }
+@media (min-width: 761px) and (min-height: 501px) and (max-width: 1220px) { .taskbar a, .taskbar button { padding: 0 6px; font-size: 12px; } .taskbar .primary { padding: 0 10px; font-size: 14px; } .taskbar .langs button { width: 34px; } #clock { display: none; } }
 
 /* Dessins 2D qui jaillissent de la chambre 3D */
 #fx { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
@@ -101,7 +110,7 @@ body {
 .poster-text { font-family: var(--pixel); }
 
 /* Système */
-#os { position: absolute; inset: 0 0 auto; height: calc(100svh - var(--bar)); overflow: hidden; background: #000; font: 400 20px/1.5 "DotGothic16", monospace; }
+#os { position: absolute; isolation: isolate; inset: 0 0 auto; height: calc(100svh - var(--bar)); overflow: hidden; background: #000; font: 400 20px/1.5 "DotGothic16", monospace; }
 #os[hidden] { display: none; }
 #os p, #os ul, #os dl { margin: 0; }
 #os * { scrollbar-color: currentColor transparent; }
@@ -174,7 +183,6 @@ body {
 .who { display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: start; }
 .who > div { display: grid; gap: 12px; }
 .win .who > img { display: block; width: 100%; height: auto; max-height: none; aspect-ratio: 204 / 238; border: 4px solid #fff; }
-@media (max-width: 760px) { .who { grid-template-columns: 1fr; gap: 14px; } .win .who > img { width: 150px; } .win .who .big { font-size: 24px; } }
 .big { font: 700 32px/1.05 var(--pixel); }
 .lead { font-size: 20px; }
 .tag { justify-self: start; padding: 8px 12px; background: #fff; color: var(--blue); }
@@ -342,8 +350,8 @@ dialog.simple:focus { outline: 0; }
   .past { gap: 72px; }
   .able li, .able li:nth-child(-n + 2) { grid-column: 1 / -1; }
 }
-@media (max-width: 760px) {
-  .hello { top: 10px; bottom: auto; width: calc(100% - 24px); display: grid; grid-template-columns: 1fr auto; padding: 8px 8px 10px 14px; font-size: 18px; }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .hello { bottom: 12px; width: calc(100% - 24px); display: grid; grid-template-columns: 1fr auto; padding: 8px 8px 10px 14px; font-size: 18px; }
   .hello .x { grid-area: 1 / 2; }
   .ways, .help-box dl { grid-template-columns: 1fr; }
   .help-box dl { gap: 2px; }
@@ -442,15 +450,45 @@ dialog.simple:focus { outline: 0; }
   .pair, .win .shelfs ul { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 760px) {
-  .icons { inset: 10px 10px auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .launcher { position: static; width: auto; translate: none !important; }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  #os { font-size: 18px; line-height: 1.45; }
+  .icons { inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); align-content: space-evenly; padding: 10px; overflow: auto; }
+  .launcher { position: static; width: auto; translate: none !important; font-size: 15px; touch-action: manipulation; }
   .photo .pixel { image-rendering: auto; }
   .covers { grid-template-columns: 1fr 1fr; justify-content: stretch; }
-  .first, .fiche { grid-template-columns: 1fr; gap: 14px; }
-  .first b, .fiche .big { font-size: 22px; overflow-wrap: anywhere; }
   .cover img { width: 100%; height: auto; }
-  .win { inset: 8px; width: auto !important; max-width: none; max-height: none; transform: none !important; }
+  .win:not(.joke) { inset: 0; width: auto !important; max-width: none; max-height: none; border: 0; outline: 0 !important; transform: none !important; }
+  .win header { min-height: 50px; padding: 0 2px 0 16px; border-bottom: 3px solid #000; }
+  .win .x { width: 48px; height: 48px; }
+  .win .x span::before, .win .x span::after { left: 13px; top: 22px; }
+  .win .body { flex: 1; align-content: start; padding: 16px; }
+  .win .body.ferrum-term { height: auto; }
+  .lead { font-size: 18px; }
+  .tabs button { flex: 1; min-height: 46px; padding: 4px 6px; }
+  .win .steps { flex-wrap: nowrap; gap: 8px; padding: 6px 8px; }
+  .win .steps .btn { min-height: 48px; font-size: 15px; }
+  /* Retour à la liste : la flèche suffit, le nom reste lu par les lecteurs d'écran. */
+  .win .steps .back { flex: none; width: 56px; padding: 0; font-size: 0; }
+  .win .steps .back::before { margin: 0; }
+  .win .steps .next { flex: 1; min-width: 0; overflow-wrap: anywhere; margin: 0; padding: 4px 12px; }
+  .next::after { flex: none; }
+  /* L'image à côté du titre, puis le texte sur toute la largeur. */
+  .first { grid-template-columns: 104px 1fr; gap: 14px; align-items: start; padding: 12px; }
+  .first img { width: 104px; height: auto; }
+  .first b { font-size: 19px; overflow-wrap: anywhere; }
+  .first > span { gap: 8px; line-height: 1.35; }
+  .first em { padding: 10px 16px; font-size: 16px; }
+  .who, .fiche, .who > div, .fiche > div { display: block; }
+  .who::after, .fiche::after { content: ""; display: block; clear: both; }
+  .win .who > img, .fiche > img { float: left; width: 108px; height: auto; margin: 0 14px 12px 0; }
+  .win .who .big, .fiche .big { font-size: 21px; overflow-wrap: anywhere; }
+  .win .who .lead { margin-top: 8px; line-height: 1.3; }
+  .win .brief { clear: both; padding-top: 4px; }
+  .fiche .facts { margin-top: 10px !important; }
+  .fiche .facts span { font-size: 16px; line-height: 1.3; }
+  .fiche .lead { clear: both; padding-top: 10px; }
+  .playing .body { padding: 0; }
+  .playing iframe { height: 100%; }
 }
 
 /* Onglets et programmes */
@@ -591,7 +629,7 @@ dialog.simple:focus { outline: 0; }
 .match .bars dd { margin-bottom: 8px; }
 .match .bars i { height: 20px; }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .ged, .rh, .track, .radar, .shop, .bot, .order, .calendar, .match { grid-template-columns: 1fr; }
   .phone { grid-template-columns: 90px 1fr; padding: 14px; }
   .order svg, .card svg { max-width: 200px; margin: auto; }
@@ -601,7 +639,7 @@ dialog.simple:focus { outline: 0; }
   .zones { grid-template-columns: 1fr; }
   .zones div { grid-template-columns: repeat(6, 1fr); }
   .track { grid-template-columns: 1fr 1fr; }
-  .radar canvas { margin: auto; }
+  .radar canvas { margin: auto; max-width: 100%; }
   .shelf { grid-template-columns: 1fr 1fr; }
   .rh .answer { min-height: 0; }
   .app.ferrum-term { height: 100%; }
@@ -611,4 +649,12 @@ dialog.simple:focus { outline: 0; }
 
 /* Netlify pose son badge en bas à droite : on lui laisse sa place, seulement s'il est là. */
 @media (min-width: 1100px) { :root:has(script[data-nf-variant]) .taskbar { padding-right: 192px; } }
-@media (max-width: 760px) { :root:has(script[data-nf-variant]) { --bar: 166px; } :root:has(script[data-nf-variant]) .taskbar { padding-bottom: 50px; } }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) { :root:has(script[data-nf-variant]) .taskbar { padding-right: 200px; } }
+@media (max-width: 380px) { :root:has(script[data-nf-variant]) .taskbar :is(.primary, #menu) { padding: 0 4px; font-size: 14px; } :root:has(script[data-nf-variant]) .taskbar .primary::before { display: none; } }
+@media (max-width: 380px) { .first b { font-size: 16px; } }
+/* Téléphone couché : toute la fenêtre défile, seul son titre reste en haut. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .win:not(.joke) { display: block; overflow: auto; }
+  .win:not(.joke) header { position: sticky; top: 0; z-index: 3; }
+  .win:not(.joke) .body { max-height: none; overflow: visible; }
+}

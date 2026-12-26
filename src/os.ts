@@ -7,7 +7,7 @@ import { programs } from "./programs";
 import { skillset } from "./skillset";
 import { drawSkull } from "./skull";
 
-const small = matchMedia("(max-width: 760px)");
+const small = matchMedia("(max-width: 760px), (max-height: 500px) and (pointer: coarse)");
 const t = (value: T) => tr(value, currentLang());
 
 type Spec = { title: T; tone?: "blue" | "black" | "white"; width: number; body?: () => string; program?: string; run?: (typeof programs)[string]["run"] };
